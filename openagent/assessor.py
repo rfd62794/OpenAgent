@@ -37,6 +37,13 @@ class StateAssessor:
         invariants = "0 failing, 0 skipped. Scope strictly enforced."
 
         prompt = f"""SYSTEM: You are a senior software architect analyzing a repository.
+CRITICAL OUTPUT RULES — VIOLATIONS WILL CAUSE SYSTEM FAILURE:
+- Output ONLY ASCII characters. No Unicode. No Chinese. No Greek. No Cyrillic. No special characters.
+- Output ONLY valid JSON. No markdown. No explanation. No code blocks.
+- Every string value must use double quotes. No single quotes. No unquoted text.
+- files_in_scope must be a JSON array of plain ASCII filename strings only.
+- If you cannot produce valid JSON, output: {{"error": "generation_failed"}}
+
 Return ONLY valid JSON with exactly these keys and no others:
 {{
   "repo_name": "string",
@@ -51,7 +58,7 @@ Return ONLY valid JSON with exactly these keys and no others:
   }},
   "open_questions": ["list of string"],
   "recent_decisions": ["list of string"],
-  "files_in_scope": ["list of string"],
+  "files_in_scope": ["list of short ASCII filename strings only — no paths, no nested objects"],
   "complexity_flags": ["list of string — empty if none"],
   "doc_gaps": ["list of string — empty if none"]
 }}
@@ -105,6 +112,8 @@ Produce AssessmentResult JSON now."""
         
         payload = {
             "model": model,
+            "temperature": 0.0,
+            "top_p": 0.9,
             "messages": [
                 {"role": "user", "content": prompt}
             ]
