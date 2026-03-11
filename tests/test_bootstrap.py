@@ -9,3 +9,20 @@ def test_bootstrap_lists_missing_files():
     missing = report.get_missing_files()
     assert "AGENT_CONTRACT.md" in missing
     assert "docs/state/current.md" in missing
+
+def test_bootstrap_writes_report_file(tmp_path):
+    report = BootstrapReport(str(tmp_path))
+    out = report.run()
+    assert (tmp_path / "BOOTSTRAP_REPORT.md").exists()
+
+def test_bootstrap_report_contains_template_paths(tmp_path):
+    report = BootstrapReport(str(tmp_path))
+    out = report.run()
+    assert "AGENT_CONTRACT_TEMPLATE.md" in out
+    assert "CURRENT_STATE_SCHEMA.md" in out
+
+def test_bootstrap_report_contains_action_block(tmp_path):
+    report = BootstrapReport(str(tmp_path))
+    out = report.run()
+    assert "ACTION — paste this block" in out
+    assert str(tmp_path) in out

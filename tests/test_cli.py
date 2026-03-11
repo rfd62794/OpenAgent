@@ -27,3 +27,11 @@ def test_cli_full_run_aborts_on_missing_contract(capsys, tmp_path):
     assert e.value.code == 1
     out = capsys.readouterr().out
     assert "OpenAgent Bootstrap Report" in out
+
+def test_cli_override_floor_empty_reason_exits(capsys, tmp_path):
+    repo_dir = tmp_path / "repo"
+    repo_dir.mkdir()
+    result = main(["--repo", str(repo_dir), "--override-floor", ""])
+    assert result == 1
+    captured = capsys.readouterr()
+    assert "--override-floor requires a non-empty reason string" in captured.out
