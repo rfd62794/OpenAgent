@@ -170,7 +170,7 @@ def main(args=None):
     parser.add_argument("--repo", required=True, help="Absolute path to the target repository")
     parser.add_argument("--intent", help="What you want built")
     parser.add_argument("--verbose", action="store_true", help="Print verbose AssessmentResult")
-    parser.add_argument("--override-floor", type=str, default=None, metavar='REASON', help="Bypass test floor check. Requires a reason string.")
+    parser.add_argument("--override-floor", nargs='?', const='', default=None, metavar='REASON', help="Bypass test floor check. Requires a reason string.")
 
     parsed_args = parser.parse_args(args)
 
