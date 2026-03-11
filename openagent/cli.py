@@ -5,7 +5,7 @@ import re
 from pathlib import Path
 from dotenv import load_dotenv
 from rich.console import Console
-from rich.prompt import Confirm
+from rich.prompt import Confirm, Prompt
 from openagent.scanner import RepoScanner
 from openagent.doc_reader import DocReader
 from openagent.bootstrap import BootstrapReport
@@ -22,7 +22,7 @@ def check_api_key():
         console.print("[red]Please configure your .env file based on .env.example.[/red]")
         raise SystemExit(1)
 
-def run_flow(repo_path: str, intent: str | None, verbose: bool) -> None:
+def run_flow(repo_path: str, intent: str | None, verbose: bool, override_floor: str | None) -> None:
     check_api_key()
 
     memory_path = Path(__file__).parent.parent / "memory"
@@ -66,7 +66,12 @@ def run_flow(repo_path: str, intent: str | None, verbose: bool) -> None:
          scan_result['test_floor'] = {'passing': 1, 'failing': 0, 'skipped': 0}
 
     guard = ScopeGuard()
-    floor_ok, floor_msg = guard.check_floor(scan_result['test_floor'])
+    if override_floor is not None:
+        floor_ok, floor_msg = guard.check_floor(scan_result['test_floor'], override=True, override_reason=override_floor)
+        console.print(f'[yellow]{floor_msg}[/yellow]')
+    else:
+        floor_ok, floor_msg = guard.check_floor(scan_result['test_floor'])
+        
     if not floor_ok:
         console.print(f'[red]Test floor failing: {floor_msg}[/red]')
         console.print('[red]Fix the test floor before generating a directive.[/red]')
@@ -85,25 +90,51 @@ def run_flow(repo_path: str, intent: str | None, verbose: bool) -> None:
     writer = DirectiveWriter()
     # Now passing the populated blackboard global_habits string
     directive = writer.write(assessment, resolved_intent, {"text": global_habits})
+    
+    if override_floor is not None:
+        from openagent.scope_guard import ScopeGuard
+        _, floor_msg = guard.check_floor(scan_result['test_floor'], override=True, override_reason=override_floor)
+        directive = f"{floor_msg}\n\n{directive}"
 
-    ok, flags = guard.intent_matches(directive, resolved_intent)
+    ok, flags = guard.intent_matches(directive, resolved_intent, assessment.get('files_in_scope', []))
+    
     if not ok:
-        console.print()
-        for flag in flags:
-            console.print(f'[bold red]WARNING: {flag}[/bold red]')
-        console.print('[bold red]Scope Guard has flagged the above scope expansions.[/bold red]')
+        console.print(guard.build_overreach_report(flags))
+        expand = Confirm.ask('Expand scope?')
+        if not expand:
+            console.print('[yellow]Run aborted by architect.[/yellow]')
+            sys.exit(0)
+            
+        expanded_intent = Prompt.ask('State expanded intent')
+        if not expanded_intent.strip():
+            console.print('[red]Expanded intent cannot be empty.[/red]')
+            sys.exit(1)
+            
+        # Log to blackboard
+        memory.blackboard['session_notes'].append(
+            f'Scope expanded: original={resolved_intent!r}, expanded={expanded_intent!r}'
+        )
+        
+        # Re-run writer with combined intent
+        combined_intent = f'{resolved_intent}. Additional scope: {expanded_intent}'
+        console.print('[cyan]Regenerating directive with expanded scope...[/cyan]')
+        directive = writer.write(assessment, combined_intent, {"text": global_habits})
+        
+        if override_floor is not None:
+            directive = f"{floor_msg}\n\n{directive}"
+            
+        # Re-run scope guard — warnings only, no second loop
+        ok2, flags2 = guard.intent_matches(directive, combined_intent, assessment.get('files_in_scope', []))
+        if not ok2:
+            console.print('[yellow]Warning: re-run directive still has scope flags:[/yellow]')
+            console.print(guard.build_overreach_report(flags2))
+            console.print('[yellow]Proceeding — architect review required.[/yellow]')
 
     console.print()
     console.print('[bold]--- DIRECTIVE ---[/bold]')
     console.print(directive)
     console.print('[bold]--- END DIRECTIVE ---[/bold]')
     console.print()
-
-    if not ok:
-        ack = Confirm.ask('[red]Acknowledge Scope Guard warnings and proceed anyway?[/red]')
-        if not ack:
-            console.print('[yellow]Aborted due to Scope Guard warnings. No files written.[/yellow]')
-            raise SystemExit(0)
 
     proceed = Confirm.ask('Apply this directive? (writes current.md)')
     if not proceed:
@@ -139,19 +170,25 @@ def main(args=None):
     parser.add_argument("--repo", required=True, help="Absolute path to the target repository")
     parser.add_argument("--intent", help="What you want built")
     parser.add_argument("--verbose", action="store_true", help="Print verbose AssessmentResult")
+    parser.add_argument("--override-floor", type=str, default=None, metavar='REASON', help="Bypass test floor check. Requires a reason string.")
 
     parsed_args = parser.parse_args(args)
 
     repo_path = parsed_args.repo
     intent = parsed_args.intent
     verbose = parsed_args.verbose
+    override_floor = parsed_args.override_floor
+    
+    if override_floor is not None and override_floor.strip() == '':
+        console.print('[red]--override-floor requires a non-empty reason string.[/red]')
+        sys.exit(1)
 
     if not os.path.exists(repo_path):
         console.print(f"Error: Repository path does not exist: {repo_path}")
         return 1
 
     try:
-        run_flow(repo_path, intent, verbose)
+        run_flow(repo_path, intent, verbose, override_floor)
     except SystemExit as e:
         return e.code
         
