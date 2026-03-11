@@ -23,7 +23,7 @@ def test_cli_full_run_aborts_on_missing_contract(capsys, tmp_path):
         # Mocking check_api_key out to avoid env issues
         from unittest.mock import patch
         with patch('openagent.cli.check_api_key'):
-             run_flow(str(repo_dir), "intent", False)
+             run_flow(str(repo_dir), "intent", False, None)
     assert e.value.code == 1
     out = capsys.readouterr().out
     assert "OpenAgent Bootstrap Report" in out
@@ -31,7 +31,10 @@ def test_cli_full_run_aborts_on_missing_contract(capsys, tmp_path):
 def test_cli_override_floor_empty_reason_exits(capsys, tmp_path):
     repo_dir = tmp_path / "repo"
     repo_dir.mkdir()
-    result = main(["--repo", str(repo_dir), "--override-floor", ""])
-    assert result == 1
+    
+    with pytest.raises(SystemExit) as e:
+        main(["--repo", str(repo_dir), "--override-floor", ""])
+        
+    assert e.value.code == 1
     captured = capsys.readouterr()
     assert "--override-floor requires a non-empty reason string" in captured.out
