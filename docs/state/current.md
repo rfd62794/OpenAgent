@@ -1,16 +1,15 @@
 updated: 2026-03-11
 agent: OpenAgent v0.1
-phase: Phase 3
-test_floor: 40 passing, 0 failing, 0 skipped
-what_is_built: StateAssessor, DirectiveWriter, MemoryStore, StateWriter, GitGate operational with CLI.
-what_is_next: Phase 4 — ScopeGuard invariant enforcement.
+phase: Phase 4
+test_floor: 50 passing, 0 failing, 0 skipped
+what_is_built: Full ScopeGuard intent validation, file-scope invariance, override floor bypass logic, and fully articulated AGENT_CONTRACT.md templates for external repo bootstrapping.
+what_is_next: Conduct skeptical auditor's review and end-to-end tests for overall MVP stabilization.
 
 open_questions:
 - None
 
 recent_decisions:
-- Atomic write used for MemoryStore to protect profile schema.
-- GitPython handles readonly status checks while subprocess forces actual commit boundaries.
-- The GitGate confirms two separate checkpoints [y/n] for commits and pushes.
+- The ScopeGuard overreach re-run loop fires maximally once, offloading subjective expansion bounds to the final architect `--approve` logic.
+- `--override-floor` reasons are securely logged to the SessionBlackboard to establish chain of trust.
 
 directive_generated: 2026-03-11 00:04
