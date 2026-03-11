@@ -30,7 +30,7 @@ def test_assessor_assess_calls_model_router(mock_post):
     mock_post.return_value = mock_resp
     
     assessor = StateAssessor()
-    assessor.router.get_model = MagicMock(return_value="deepseek/deepseek-chat-v3-0324")
+    assessor.router.get_model = MagicMock(return_value="anthropic/claude-3.5-sonnet")
     assessor.assess({}, {})
     
     assessor.router.get_model.assert_called_with('inventory')
