@@ -21,6 +21,14 @@ class MemoryStore:
         if profile_path.exists():
             with open(profile_path, "r", encoding="utf-8") as f:
                 profile = json.load(f)
+            # Ensure required keys exist if loading from an old incomplete profile
+            profile.setdefault("repo_name", repo_path.name)
+            profile.setdefault("repo_path", str(repo_path.absolute()))
+            profile.setdefault("first_visited", now_date)
+            profile.setdefault("visit_count", 0)
+            profile.setdefault("phase_history", [])
+            profile.setdefault("known_test_floor", 0)
+            profile.setdefault("notes", "")
         else:
             profile = {
                 "repo_name": repo_path.name,
