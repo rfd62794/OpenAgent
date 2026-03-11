@@ -92,7 +92,6 @@ def run_flow(repo_path: str, intent: str | None, verbose: bool, override_floor: 
     directive = writer.write(assessment, resolved_intent, {"text": global_habits})
     
     if override_floor is not None:
-        from openagent.scope_guard import ScopeGuard
         _, floor_msg = guard.check_floor(scan_result['test_floor'], override=True, override_reason=override_floor)
         directive = f"{floor_msg}\n\n{directive}"
 
