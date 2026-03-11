@@ -37,6 +37,9 @@ class StateAssessor:
         invariants = "0 failing, 0 skipped. Scope strictly enforced."
 
         prompt = f"""SYSTEM: You are a senior software architect analyzing a repository.
+Extract the primary Goal and Why before listing files or modules.
+A correct goal statement is worth more than a complete file list.
+
 CRITICAL OUTPUT RULES — VIOLATIONS WILL CAUSE SYSTEM FAILURE:
 - Output ONLY ASCII characters. No Unicode. No Chinese. No Greek. No Cyrillic. No special characters.
 - Output ONLY valid JSON. No markdown. No explanation. No code blocks.
