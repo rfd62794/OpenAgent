@@ -89,8 +89,8 @@ def test_habit_engine_infer_returns_none_below_threshold(tmp_path):
     assert result is None
     router_mock.get_model.assert_not_called()
 
-def test_habit_engine_build_summary_contains_pattern_data():
-    store = HabitStore(None) # Not needed for build_summary
+def test_habit_engine_build_summary_contains_pattern_data(tmp_path):
+    store = HabitStore(tmp_path) # Need a valid path to avoid NoneType division
     engine = HabitEngine(store, MagicMock())
     
     weighted_runs = [
