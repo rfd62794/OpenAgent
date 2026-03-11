@@ -74,3 +74,11 @@ def test_memory_store_get_profile_raises_before_load(tmp_path):
     store = MemoryStore(tmp_path)
     with pytest.raises(RuntimeError):
         store.get_profile()
+
+def test_memory_repo_key_normalises_spaces(tmp_path):
+    store = MemoryStore(tmp_path)
+    store.load_repo(tmp_path / "My Awesome Repo")
+    store.flush_repo()
+    
+    profile_path = tmp_path / "repos" / "my_awesome_repo.json"
+    assert profile_path.exists()

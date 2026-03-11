@@ -97,6 +97,11 @@ def run_flow(repo_path: str, intent: str | None, verbose: bool, override_floor: 
 
     ok, flags = guard.intent_matches(directive, resolved_intent, assessment.get('files_in_scope', []))
     
+    notes = [f for f in flags if f.startswith('NOTE:')]
+    if notes:
+        memory.blackboard.setdefault('session_notes', []).extend(notes)
+        flags = [f for f in flags if not f.startswith('NOTE:')]
+    
     if not ok:
         console.print(guard.build_overreach_report(flags))
         expand = Confirm.ask('Expand scope?')
@@ -124,6 +129,12 @@ def run_flow(repo_path: str, intent: str | None, verbose: bool, override_floor: 
             
         # Re-run scope guard — warnings only, no second loop
         ok2, flags2 = guard.intent_matches(directive, combined_intent, assessment.get('files_in_scope', []))
+        
+        notes2 = [f for f in flags2 if f.startswith('NOTE:')]
+        if notes2:
+            memory.blackboard.setdefault('session_notes', []).extend(notes2)
+            flags2 = [f for f in flags2 if not f.startswith('NOTE:')]
+            
         if not ok2:
             console.print('[yellow]Warning: re-run directive still has scope flags:[/yellow]')
             console.print(guard.build_overreach_report(flags2))

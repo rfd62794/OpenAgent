@@ -61,3 +61,9 @@ def test_scope_guard_build_overreach_report_numbered():
     assert "1. Flag A" in report
     assert "2. Flag B" in report
 
+def test_scope_guard_empty_scope_logs_note():
+    guard = ScopeGuard()
+    ok, flags = guard.intent_matches("We must refactor this.", "We must refactor this.", [])
+    assert ok is True
+    assert any("NOTE: files_in_scope is empty" in f for f in flags)
+

@@ -46,7 +46,7 @@ class ScopeGuard:
 
         # Flag 4: file-scope validation
         if not files_in_scope:
-            pass # skip if empty
+            flags.append('NOTE: files_in_scope is empty. File-scope validation skipped.')
         else:
             mentioned = re.findall(r'\b[\w/]+\.py\b', directive_lower)
             for fname in mentioned:
@@ -56,7 +56,7 @@ class ScopeGuard:
                 if not in_scope and not marked_new:
                     flags.append(f'File referenced but not in scope and not marked [NEW]: {fname}')
 
-        ok = len(flags) == 0
+        ok = len([f for f in flags if not f.startswith('NOTE:')]) == 0
         return ok, flags
 
     def build_overreach_report(self, flags: List[str]) -> str:
