@@ -35,8 +35,39 @@ class StateAssessor:
         invariants = "0 failing, 0 skipped. Scope strictly enforced."
 
         prompt = f"""SYSTEM: You are a senior software architect analyzing a repository.
-Return ONLY valid JSON matching the AssessmentResult schema. No preamble.
-No explanation. No markdown fences. Raw JSON only.
+Return ONLY valid JSON with exactly these keys and no others:
+{{
+  "repo_name": "string",
+  "phase_current": "string",
+  "what_is_built": "string — 2-3 sentences max",
+  "what_is_stubbed": ["list of string"],
+  "test_floor": {{
+    "passing": 0,
+    "failing": 0,
+    "skipped": 0,
+    "ok": true
+  }},
+  "open_questions": ["list of string"],
+  "recent_decisions": ["list of string"],
+  "files_in_scope": ["list of string"],
+  "complexity_flags": ["list of string — empty if none"],
+  "doc_gaps": ["list of string — empty if none"]
+}}
+No other keys. No nesting beyond what is shown above. No preamble. No explanation.
+
+EXAMPLE JSON OUTPUT:
+{{
+  "repo_name": "OpenAgent",
+  "phase_current": "Phase 2: Live Assessment",
+  "what_is_built": "Scaffolding is complete.",
+  "what_is_stubbed": ["test_cli.py"],
+  "test_floor": {{"passing": 36, "failing": 0, "skipped": 0, "ok": true}},
+  "open_questions": ["How do we handle mid-refactor?"],
+  "recent_decisions": ["ADR-001: Python"],
+  "files_in_scope": ["assessor.py", "writer.py"],
+  "complexity_flags": [],
+  "doc_gaps": []
+}}
 
 USER:
 Repository: {repo_name}
