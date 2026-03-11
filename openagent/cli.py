@@ -9,10 +9,7 @@ def main(args=None):
     parser.add_argument("--repo", required=True, help="Absolute path to the target repository")
     parser.add_argument("--intent", help="What you want built")
 
-    try:
-        parsed_args = parser.parse_args(args)
-    except SystemExit as e:
-        return e.code
+    parsed_args = parser.parse_args(args)
 
     repo_path = parsed_args.repo
     if not os.path.exists(repo_path):
