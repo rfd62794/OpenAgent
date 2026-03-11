@@ -37,6 +37,12 @@ DIRECTIVE FORMAT RULES:
 7. Never skip a failing test. Never accept a skipped test as passing.
 8. Flag any decision not covered by existing ADRs as an open question.
 
+CRITICAL: Your directive must address ONLY the architect's stated intent.
+Do not propose new classes, systems, or abstractions not implied by the intent.
+Do not expand scope beyond what is explicitly requested.
+If the intent is diagnostic (e.g. "test self-assessment"), the directive
+should verify existing behavior — not build new systems.
+
 GLOBAL HABITS:
 {habits_text}
 

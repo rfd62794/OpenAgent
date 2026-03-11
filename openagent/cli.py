@@ -86,14 +86,22 @@ def run_flow(repo_path: str, intent: str | None, verbose: bool) -> None:
 
     ok, flags = guard.intent_matches(directive, resolved_intent)
     if not ok:
+        console.print()
         for flag in flags:
-            console.print(f'[yellow]WARNING: {flag}[/yellow]')
+            console.print(f'[bold red]WARNING: {flag}[/bold red]')
+        console.print('[bold red]Scope Guard has flagged the above scope expansions.[/bold red]')
 
     console.print()
     console.print('[bold]--- DIRECTIVE ---[/bold]')
     console.print(directive)
     console.print('[bold]--- END DIRECTIVE ---[/bold]')
     console.print()
+
+    if not ok:
+        ack = Confirm.ask('[red]Acknowledge Scope Guard warnings and proceed anyway?[/red]')
+        if not ack:
+            console.print('[yellow]Aborted due to Scope Guard warnings. No files written.[/yellow]')
+            raise SystemExit(0)
 
     proceed = Confirm.ask('Apply this directive? (writes current.md)')
     if not proceed:
