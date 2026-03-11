@@ -3,15 +3,15 @@ updated: 2026-03-10
 agent: human
 
 ## Status
-phase: Phase 1: Scaffold + Core Components
-test_floor: 0 passing, 0 skipped, 0 failing
+phase: Phase 2: Assessment + Directive Generation
+test_floor: 36 passing, 0 skipped, 0 failing
 last_directive: none
 
 ## What Is Built
-Initialization only. No components are built yet.
+Phase 1 scaffolding and Phase 2 implementation. The OpenAgent CLI can run a full assessment and directive generation loop via OpenRouter, with ScopeGuard enforcing intent checks.
 
 ## What Is Next
-Scaffold the core CLI structure and implement the minimum 22 test anchors for Phase 1.
+Phase 3: MemoryStore implementations.
 
 ## Open Questions
 - OQ-001: How does OpenAgent handle a repo mid-refactor where tests are intentionally broken during a phase? Is there an override flag?
