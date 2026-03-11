@@ -16,12 +16,7 @@ class StateAssessor:
     def assess(self, scan_result: Dict[str, Any], doc_result: Dict[str, Any]) -> AssessmentResult:
         repo_name = os.path.basename((scan_result.get('repo_path') or '').rstrip("/\\"))
         file_tree = scan_result.get('file_tree', [])
-        
-        py_files = [f for f in file_tree if f.endswith('.py') and not f.startswith('test')]
-        test_files = [f for f in file_tree if 'test' in f.lower()]
-        other_files = [f for f in file_tree if f not in py_files and f not in test_files]
-        sorted_tree = py_files + test_files + other_files
-        file_tree_summary = "\n".join(sorted_tree[:60])
+        file_tree_summary = "\n".join(file_tree)
 
         ast_summary = str(scan_result.get('ast', {}))
         test_summary = "\n".join(scan_result.get('tests', []))

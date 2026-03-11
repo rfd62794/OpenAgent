@@ -21,3 +21,30 @@ def test_scanner_test_collection(tmp_path):
     scanner = RepoScanner(str(tmp_path))
     tests = scanner.collect_tests()
     assert any("test_example" in t for t in tests)
+
+def test_scanner_truncation_preserves_test_files(tmp_path):
+    (tmp_path / "tests").mkdir()
+    for i in range(65):
+        (tmp_path / f"file_{i}.py").write_text("a")
+    (tmp_path / "tests" / "test_dummy.py").write_text("a")
+    scanner = RepoScanner(str(tmp_path))
+    res = scanner.scan()["file_tree"]
+    assert "tests/test_dummy.py" in res
+    assert len(res) == 61 # 60 + 1 for "... (truncated)"
+
+def test_scanner_truncation_respects_priority_order(tmp_path):
+    (tmp_path / "pyproject.toml").write_text("a")
+    (tmp_path / "README.md").write_text("a")
+    (tmp_path / "tests").mkdir()
+    (tmp_path / "tests" / "test_a.py").write_text("a")
+    (tmp_path / "main.py").write_text("a")
+    
+    scanner = RepoScanner(str(tmp_path))
+    res = scanner.scan()["file_tree"]
+    # Order should be Python files, then tests, then configs, then docs
+    idx_main = res.index("main.py")
+    idx_test = res.index("tests/test_a.py")
+    idx_toml = res.index("pyproject.toml")
+    idx_doc = res.index("README.md")
+    
+    assert idx_main < idx_test < idx_toml < idx_doc
