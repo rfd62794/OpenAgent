@@ -132,7 +132,7 @@ def run_flow(repo_path: str, intent: str | None, verbose: bool, override_floor: 
         memory.blackboard.setdefault('session_notes', []).extend(notes)
         flags = [f for f in flags if not f.startswith('NOTE:')]
     
-    if not ok:
+    if not scope_ok:
         console.print(guard.build_overreach_report(flags))
         expand = Confirm.ask('Expand scope?')
         if not expand:
