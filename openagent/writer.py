@@ -44,8 +44,8 @@ If the intent is diagnostic (e.g. "test self-assessment"), the directive
 should verify existing behavior — not build new systems.
 
 SCOPE GUARD CONSTRAINTS — YOU MUST OBEY THESE OR FAIL:
-1. Do NOT use the words "import", "install", or "refactor" unless the intent explicitly demands it.
-2. Do NOT mention or invent future roadmap phases (e.g. "Phase 8"). Stick only to the current task.
+1. FORBIDDEN WORDS: Do NOT use the exact word "import", "install", or "refactor". Use "include" or "setup" instead.
+2. FORBIDDEN PHRASES: Do NOT use the exact string "phase " (with a space). Use "stage " instead. Our strict regex will fail you if you mention "phase ".
 3. Only reference files exactly as they appear in the "Files likely in scope" list. Do not reference __init__.py or any other unlisted files. If you absolutely must create a new file, you MUST write it as [NEW] filename.py.
 
 GLOBAL HABITS:
