@@ -7,6 +7,7 @@ from openagent.memory import MemoryStore
 def test_memory_store_creates_repo_profile(tmp_path):
     store = MemoryStore(tmp_path)
     store.load_repo(tmp_path / "DummyRepo")
+    store.flush_repo()
     
     profile_path = tmp_path / "repos" / "dummyrepo.json"
     assert profile_path.exists()
@@ -19,12 +20,14 @@ def test_memory_store_creates_repo_profile(tmp_path):
 def test_memory_store_updates_last_visited(tmp_path):
     store = MemoryStore(tmp_path)
     store.load_repo(tmp_path / "DummyRepo")
+    store.flush_repo()
     
     import time
     time.sleep(0.01) # to ensure stat changes or we mock it, or we just test the count
     
     store2 = MemoryStore(tmp_path)
     store2.load_repo(tmp_path / "DummyRepo")
+    store2.flush_repo()
     
     profile_path = tmp_path / "repos" / "dummyrepo.json"
     with open(profile_path, "r", encoding="utf-8") as f:
