@@ -24,8 +24,8 @@ def test_scope_guard_intent_matches_flags_refactor():
 
 def test_scope_guard_intent_matches_passes_clean():
     guard = ScopeGuard()
-    # Adding an empty list for the newly required 3rd param (files_in_scope)
-    ok, flags = guard.intent_matches("Simple fix in main.", "Update main file.", [])
+    # Adding a file list for the newly required 3rd param (files_in_scope)
+    ok, flags = guard.intent_matches("Simple fix in main.py.", "Update main file.", ["main.py"])
     assert ok is True
     assert len(flags) == 0
 
