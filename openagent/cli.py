@@ -2,6 +2,7 @@ import argparse
 import sys
 import os
 import re
+from pathlib import Path
 from dotenv import load_dotenv
 from rich.console import Console
 from rich.prompt import Confirm
@@ -24,12 +25,12 @@ def check_api_key():
 def run_flow(repo_path: str, intent: str | None, verbose: bool) -> None:
     check_api_key()
 
-    memory_path = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    memory_path = Path(__file__).parent.parent / "memory"
     memory = MemoryStore(memory_path)
     
-    repo_name = os.path.basename(repo_path.rstrip("/\\"))
-    repo_profile = memory.load_repo_profile(repo_name, repo_path)
-    global_habits = memory.load_global_habits()
+    blackboard = memory.load_repo(Path(repo_path))
+    repo_profile = blackboard.get('repo_profile', {})
+    global_habits = blackboard.get('global_habits', '')
 
     console.print('[cyan]Scanning repository...[/cyan]')
     scanner = RepoScanner(repo_path)
@@ -82,7 +83,8 @@ def run_flow(repo_path: str, intent: str | None, verbose: bool) -> None:
 
     console.print('[cyan]Generating directive...[/cyan]')
     writer = DirectiveWriter()
-    directive = writer.write(assessment, resolved_intent, global_habits)
+    # Now passing the populated blackboard global_habits string
+    directive = writer.write(assessment, resolved_intent, {"text": global_habits})
 
     ok, flags = guard.intent_matches(directive, resolved_intent)
     if not ok:
@@ -108,8 +110,27 @@ def run_flow(repo_path: str, intent: str | None, verbose: bool) -> None:
         console.print('[yellow]Aborted. No files written.[/yellow]')
         raise SystemExit(0)
 
-    # state_writer.write(assessment, directive)  # stubbed
-    # memory.update_repo(repo_path, assessment) # stubbed
+    from openagent.state_writer import StateWriter
+    from openagent.git_gate import GitGate
+    
+    # State Write
+    state_writer = StateWriter()
+    state_writer.write(repo_path, assessment, resolved_intent, directive)
+    console.print('[green]Updated current.md successfully.[/green]')
+    
+    # Memory Flush
+    memory.update_repo(assessment)
+    memory.flush_repo()
+    console.print('[green]Flushed repository memory profile successfully.[/green]')
+    
+    # Git Gate
+    git_gate = GitGate(repo_path)
+    if git_gate.has_changes():
+        if git_gate.commit("docs(state): update current.md via OpenAgent"):
+            git_gate.push()
+    else:
+        console.print('[dim]No git changes detected.[/dim]')
+
     console.print('[green]Done.[/green]')
 
 def main(args=None):
