@@ -146,6 +146,10 @@ def run_flow(repo_path: str, intent: str | None, verbose: bool, override_floor: 
     console.print('[bold]--- END DIRECTIVE ---[/bold]')
     console.print()
 
+    # Memory Flush before approval gate so visited repos are remembered
+    memory.update_repo(assessment)
+    memory.flush_repo()
+
     proceed = Confirm.ask('Apply this directive? (writes current.md)')
     if not proceed:
         console.print('[yellow]Aborted. No files written.[/yellow]')
@@ -158,11 +162,6 @@ def run_flow(repo_path: str, intent: str | None, verbose: bool, override_floor: 
     state_writer = StateWriter()
     state_writer.write(repo_path, assessment, resolved_intent, directive)
     console.print('[green]Updated current.md successfully.[/green]')
-    
-    # Memory Flush
-    memory.update_repo(assessment)
-    memory.flush_repo()
-    console.print('[green]Flushed repository memory profile successfully.[/green]')
     
     # Git Gate
     git_gate = GitGate(repo_path)
