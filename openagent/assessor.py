@@ -81,6 +81,9 @@ Produce AssessmentResult JSON now."""
         resp.raise_for_status()
         
         raw_output = resp.json()['choices'][0]['message']['content']
+        console.print("[dim]--- RAW MODEL VERBOSE ---[/dim]")
+        console.print(raw_output)
+        console.print("[dim]-------------------------[/dim]")
         assessment = self.parse_assessment_response(raw_output)
         
         if self.verbose:
