@@ -17,9 +17,16 @@ class StateAssessor:
         repo_name = os.path.basename((scan_result.get('repo_path') or '').rstrip("/\\"))
         file_tree = scan_result.get('file_tree', [])
         file_tree_summary = "\n".join(file_tree)
+        ast_dict = scan_result.get('ast', {})
+        ast_summary = str(ast_dict)
+        if len(ast_summary) > 3000:
+            ast_summary = ast_summary[:3000] + f"\n... (truncated, {len(ast_dict)} items total)"
 
-        ast_summary = str(scan_result.get('ast', {}))
-        test_summary = "\n".join(scan_result.get('tests', []))
+        tests = scan_result.get('tests', [])
+        if len(tests) > 50:
+            test_summary = "\n".join(tests[:50]) + f"\n... (truncated, {len(tests)} items total)"
+        else:
+            test_summary = "\n".join(tests)
         
         current_md = doc_result.get('current_md', {})
         phase = current_md.get('phase', 'unknown')

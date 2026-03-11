@@ -48,3 +48,42 @@ def test_assessor_verbose_false_suppresses_output(mock_post, capfd):
     assessor.assess({}, {})
     captured = capfd.readouterr()
     assert "Assessment Result" not in captured.out
+
+def test_assessor_ast_summary_capped():
+    assessor = StateAssessor()
+    large_ast = {f"file_{i}.py": {"classes": ["A", "B"]} for i in range(200)}
+    scan_result = {"ast": large_ast}
+    
+    with patch('openagent.assessor.requests.post') as mock_post:
+        mock_resp = MagicMock()
+        mock_resp.json.return_value = {
+            'choices': [{'message': {'content': "{\"repo_name\":\"r\",\"phase_current\":\"p\",\"what_is_built\":\"w\",\"what_is_stubbed\":[],\"test_floor\":{\"passing\":1,\"failing\":0,\"skipped\":0},\"open_questions\":[],\"recent_decisions\":[],\"files_in_scope\":[],\"complexity_flags\":[],\"doc_gaps\":[]}"}}]
+        }
+        mock_post.return_value = mock_resp
+        assessor.router.get_model = MagicMock(return_value="dummy")
+        
+        assessor.assess(scan_result, {})
+        
+        payload = mock_post.call_args.kwargs['json']
+        prompt = payload['messages'][0]['content']
+        
+        assert "... (truncated, 200 items total)" in prompt
+
+def test_assessor_prompt_contains_truncation_notice():
+    assessor = StateAssessor()
+    scan_result = {"file_tree": ["file1.py", "... (truncated)"]}
+    
+    with patch('openagent.assessor.requests.post') as mock_post:
+        mock_resp = MagicMock()
+        mock_resp.json.return_value = {
+            'choices': [{'message': {'content': "{\"repo_name\":\"r\",\"phase_current\":\"p\",\"what_is_built\":\"w\",\"what_is_stubbed\":[],\"test_floor\":{\"passing\":1,\"failing\":0,\"skipped\":0},\"open_questions\":[],\"recent_decisions\":[],\"files_in_scope\":[],\"complexity_flags\":[],\"doc_gaps\":[]}"}}]
+        }
+        mock_post.return_value = mock_resp
+        assessor.router.get_model = MagicMock(return_value="dummy")
+        
+        assessor.assess(scan_result, {})
+        
+        payload = mock_post.call_args.kwargs['json']
+        prompt = payload['messages'][0]['content']
+        
+        assert "... (truncated)" in prompt
