@@ -3,7 +3,7 @@ agent: OpenAgent v0.1
 phase: Phase 3
 test_floor: 40 passing, 0 failing, 0 skipped
 what_is_built: StateAssessor, DirectiveWriter, MemoryStore, StateWriter, GitGate operational with CLI.
-what_is_next: Implement scope guard invariant enforcement and full verification.
+what_is_next: Phase 4 — ScopeGuard invariant enforcement.
 
 open_questions:
 - None
