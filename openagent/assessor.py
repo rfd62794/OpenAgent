@@ -1,0 +1,109 @@
+import json
+import os
+import requests
+from typing import Dict, Any
+from openagent.models import AssessmentResult
+from openagent.model_router import ModelRouter
+from rich.console import Console
+
+console = Console()
+
+class StateAssessor:
+    def __init__(self, verbose: bool = False):
+        self.verbose = verbose
+        self.router = ModelRouter()
+
+    def assess(self, scan_result: Dict[str, Any], doc_result: Dict[str, Any]) -> AssessmentResult:
+        repo_name = os.path.basename((scan_result.get('repo_path') or '').rstrip("/\\"))
+        file_tree = scan_result.get('file_tree', [])
+        
+        py_files = [f for f in file_tree if f.endswith('.py') and not f.startswith('test')]
+        test_files = [f for f in file_tree if 'test' in f.lower()]
+        other_files = [f for f in file_tree if f not in py_files and f not in test_files]
+        sorted_tree = py_files + test_files + other_files
+        file_tree_summary = "\n".join(sorted_tree[:60])
+
+        ast_summary = str(scan_result.get('ast', {}))
+        test_summary = "\n".join(scan_result.get('tests', []))
+        
+        current_md = doc_result.get('current_md', {})
+        phase = current_md.get('phase', 'unknown')
+        what_is_built = current_md.get('what_is_built', '')
+        what_is_next = current_md.get('what_is_next', '')
+        open_questions = current_md.get('open_questions', '')
+        recent_decisions = current_md.get('recent_decisions', '')
+        invariants = "0 failing, 0 skipped. Scope strictly enforced."
+
+        prompt = f"""SYSTEM: You are a senior software architect analyzing a repository.
+Return ONLY valid JSON matching the AssessmentResult schema. No preamble.
+No explanation. No markdown fences. Raw JSON only.
+
+USER:
+Repository: {repo_name}
+
+FILE TREE (truncated to 60 files):
+{file_tree_summary}
+
+PYTHON MODULES DETECTED:
+{ast_summary}
+
+TEST COLLECTION:
+{test_summary}
+
+CURRENT STATE (from current.md):
+Phase: {phase}
+What is built: {what_is_built}
+What is next: {what_is_next}
+Open questions: {open_questions}
+Recent decisions: {recent_decisions}
+
+AGENT CONTRACT INVARIANTS:
+{invariants}
+
+Produce AssessmentResult JSON now."""
+
+        model = self.router.get_model('inventory')
+        api_key = os.getenv("OPENROUTER_API_KEY", "")
+        
+        headers = {
+            "Authorization": f"Bearer {api_key}",
+            "Content-Type": "application/json"
+        }
+        
+        payload = {
+            "model": model,
+            "messages": [
+                {"role": "user", "content": prompt}
+            ]
+        }
+        
+        resp = requests.post(f"{self.router.base_url}/chat/completions", json=payload, headers=headers)
+        resp.raise_for_status()
+        
+        raw_output = resp.json()['choices'][0]['message']['content']
+        assessment = self.parse_assessment_response(raw_output)
+        
+        if self.verbose:
+            console.print('[dim]--- Assessment Result ---[/dim]')
+            console.print_json(json.dumps(assessment, indent=2))
+            console.print('[dim]--- End Assessment ---[/dim]')
+            
+        return assessment
+
+    def parse_assessment_response(self, raw: str) -> AssessmentResult:
+        clean = raw.strip()
+        if clean.startswith('```'):
+            lines = clean.split('\n')
+            clean = '\n'.join(lines[1:-1] if lines[-1] == '```' else lines[1:])
+        data = json.loads(clean)
+        
+        required = ['repo_name','phase_current','what_is_built','what_is_stubbed',
+                    'test_floor','open_questions','recent_decisions',
+                    'files_in_scope','complexity_flags','doc_gaps']
+        missing = [k for k in required if k not in data]
+        if missing:
+            raise ValueError(f'AssessmentResult missing keys: {missing}')
+            
+        tf = data['test_floor']
+        tf['ok'] = tf.get('failing', 1) == 0 and tf.get('skipped', 1) == 0
+        return data  # type: ignore
