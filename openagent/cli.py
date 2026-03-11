@@ -46,7 +46,7 @@ def run_flow(repo_path: str, intent: str | None, verbose: bool, override_floor: 
 
     if not doc_result.get('agent_contract'):
         report = BootstrapReport(repo_path)
-        console.print(report.generate())
+        console.print(report.run())
         raise SystemExit(1)
 
     tf_str = doc_result.get('current_md', {}).get('test_floor', '')
