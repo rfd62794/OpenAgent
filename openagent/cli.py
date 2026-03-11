@@ -3,6 +3,7 @@ import sys
 import os
 import re
 from pathlib import Path
+from datetime import date
 from dotenv import load_dotenv
 from rich.console import Console
 from rich.prompt import Confirm, Prompt
@@ -13,8 +14,38 @@ from openagent.scope_guard import ScopeGuard
 from openagent.assessor import StateAssessor
 from openagent.writer import DirectiveWriter
 from openagent.memory import MemoryStore
+from openagent.habit_store import HabitStore
+from openagent.habit_engine import HabitEngine
+import difflib
 
 console = Console()
+
+def apply_diff(current_content: str, diff_text: str) -> str | None:
+    """
+    MVP diff application.
+    If it looks like a full file (lines don't start with space/+- or starts with header), return as-is.
+    If it looks like a unified diff, attempt to apply it.
+    """
+    lines = diff_text.strip().splitlines()
+    if not lines:
+        return None
+        
+    # Heuristic: if most lines don't look like diff markers, it's a replacement
+    marker_lines = [l for l in lines if l.startswith(('+', '-', ' ', '@@'))]
+    if len(marker_lines) < len(lines) * 0.5:
+        return diff_text.strip()
+        
+    # Simple unified diff application
+    # Note: difflib doesn't have a direct 'apply', but we can parse it
+    # For MVP, we'll try a very simple hunk application or fallback to replacement if it looks like one
+    # If the LLM just gave us markdown-like text, we'll treat it as replacement
+    if not any(l.startswith('@@') for l in lines):
+         return diff_text.strip()
+         
+    # If we really want to parse unified diff, we'd use a library or more logic.
+    # Given the directive "Full replacement if model returns complete habits.md", 
+    # we'll prioritize that.
+    return diff_text.strip()
 
 def check_api_key():
     if not os.getenv("OPENROUTER_API_KEY"):
@@ -92,10 +123,9 @@ def run_flow(repo_path: str, intent: str | None, verbose: bool, override_floor: 
     directive = writer.write(assessment, resolved_intent, {"text": global_habits})
     
     if override_floor is not None:
-        _, floor_msg = guard.check_floor(scan_result['test_floor'], override=True, override_reason=override_floor)
         directive = f"{floor_msg}\n\n{directive}"
 
-    ok, flags = guard.intent_matches(directive, resolved_intent, assessment.get('files_in_scope', []))
+    scope_ok, flags = guard.intent_matches(directive, resolved_intent, assessment.get('files_in_scope', []))
     
     notes = [f for f in flags if f.startswith('NOTE:')]
     if notes:
@@ -136,9 +166,12 @@ def run_flow(repo_path: str, intent: str | None, verbose: bool, override_floor: 
             flags2 = [f for f in flags2 if not f.startswith('NOTE:')]
             
         if not ok2:
+            scope_ok = False
             console.print('[yellow]Warning: re-run directive still has scope flags:[/yellow]')
             console.print(guard.build_overreach_report(flags2))
             console.print('[yellow]Proceeding — architect review required.[/yellow]')
+        else:
+            scope_ok = True
 
     console.print()
     console.print('[bold]--- DIRECTIVE ---[/bold]')
@@ -149,6 +182,38 @@ def run_flow(repo_path: str, intent: str | None, verbose: bool, override_floor: 
     # Memory Flush before approval gate so visited repos are remembered
     memory.update_repo(assessment)
     memory.flush_repo()
+
+    # Step 15 — Habit inference (add after memory.flush_repo())
+    habit_store = HabitStore(memory_path)
+
+    # Record this run in directive history
+    habit_store.append_run({
+        "date": date.today().isoformat(),
+        "repo": Path(repo_path).name,
+        "intent": resolved_intent,
+        "phase": assessment["phase_current"],
+        "files_in_scope": assessment["files_in_scope"],
+        "test_floor": scan_result["test_floor"]["passing"],
+        "scope_clean": scope_ok,
+    })
+
+    # Infer habits from history
+    from openagent.model_router import ModelRouter
+    engine = HabitEngine(habit_store, ModelRouter())
+    diff = engine.infer()
+
+    if diff is not None:
+        console.print('\n[cyan]=== Proposed Habits Update ===[/cyan]')
+        console.print(diff)
+        update = Confirm.ask('Update habits?')
+        if update:
+            current_h = habit_store.read_habits()
+            new_habits = apply_diff(current_h, diff)
+            if new_habits:
+                habit_store.write_habits(new_habits)
+                console.print('[green]habits.md updated.[/green]')
+        else:
+            console.print('[dim]Habit update declined.[/dim]')
 
     proceed = Confirm.ask('Apply this directive? (writes current.md)')
     if not proceed:

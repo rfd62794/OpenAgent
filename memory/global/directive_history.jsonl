@@ -1,0 +1,3 @@
+{"date": "2026-03-09", "repo": "OpenAgent", "intent": "setup baseline", "phase": "MVP", "files_in_scope": ["cli.py"], "test_floor": 58, "scope_clean": true}
+{"date": "2026-03-10", "repo": "OpenAgent", "intent": "harden assessor", "phase": "MVP", "files_in_scope": ["assessor.py"], "test_floor": 58, "scope_clean": true}
+{"date": "2026-03-10", "repo": "OpenAgent", "intent": "refactor model router", "phase": "MVP", "files_in_scope": ["model_router.py"], "test_floor": 58, "scope_clean": true}
