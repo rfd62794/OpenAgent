@@ -1,25 +1,16 @@
-# Project State
-updated: 2026-03-10
-agent: human
+updated: 2026-03-11
+agent: OpenAgent v0.1
+phase: Phase 3
+test_floor: 40 passing, 0 failing, 0 skipped
+what_is_built: StateAssessor, DirectiveWriter, MemoryStore, StateWriter, GitGate operational with CLI.
+what_is_next: Implement scope guard invariant enforcement and full verification.
 
-## Status
-phase: Phase 2: Assessment + Directive Generation
-test_floor: 36 passing, 0 skipped, 0 failing
-last_directive: none
+open_questions:
+- None
 
-## What Is Built
-Phase 1 scaffolding and Phase 2 implementation. The OpenAgent CLI can run a full assessment and directive generation loop via OpenRouter, with ScopeGuard enforcing intent checks.
+recent_decisions:
+- Atomic write used for MemoryStore to protect profile schema.
+- GitPython handles readonly status checks while subprocess forces actual commit boundaries.
+- The GitGate confirms two separate checkpoints [y/n] for commits and pushes.
 
-## What Is Next
-Phase 3: MemoryStore implementations.
-
-## Open Questions
-- OQ-001: How does OpenAgent handle a repo mid-refactor where tests are intentionally broken during a phase? Is there an override flag?
-- OQ-002: What is the exact format for a scope overreach report? How does the architect communicate expanded scope back to OpenAgent?
-- OQ-004: Should OpenAgent generate directives for itself (meta-directives)?
-- OQ-005: Cross-repo: when referencing patterns, how does the architect signal context?
-
-## Recent Decisions
-- ADR-001: Python as implementation language
-- ADR-002: CLI script as primary interface
-- ADR-003: Terminal y/n as approval surface
+directive_generated: 2026-03-11 00:04
