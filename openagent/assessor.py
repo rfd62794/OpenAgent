@@ -127,12 +127,31 @@ Produce AssessmentResult JSON now."""
         return assessment
 
     def parse_assessment_response(self, raw: str) -> AssessmentResult:
-        clean = raw.strip()
-        if clean.startswith('```'):
-            lines = clean.split('\n')
-            clean = '\n'.join(lines[1:-1] if lines[-1] == '```' else lines[1:])
-        data = json.loads(clean)
+        import re
+        import ast
+
+        # 1. Try to extract JSON block using regex if markdown formatted
+        pattern = re.compile(r'```(?:json)?\s*(.*?)\s*```', re.DOTALL)
+        match = pattern.search(raw)
+        clean = match.group(1) if match else raw.strip()
         
+        # 2. Try standard JSON decode
+        try:
+            data = json.loads(clean)
+        except json.JSONDecodeError:
+            # 3. Fallback: string might have bad unescaped characters or trailing commas. 
+            # Try python's literal_eval.
+            try:
+                # Replace true/false/null with Python equivalents before eval
+                py_clean = re.sub(r'\btrue\b', 'True', clean)
+                py_clean = re.sub(r'\bfalse\b', 'False', py_clean)
+                py_clean = re.sub(r'\bnull\b', 'None', py_clean)
+                data = ast.literal_eval(py_clean)
+            except Exception as e:
+                # If both fail, raise the original json error for transparency
+                console.print(f"[red]Failed to parse JSON. Raw block was:[/red]\n{clean}")
+                raise ValueError(f"Could not parse AssessmentResult: {e}")
+
         required = ['repo_name','phase_current','what_is_built','what_is_stubbed',
                     'test_floor','open_questions','recent_decisions',
                     'files_in_scope','complexity_flags','doc_gaps']
