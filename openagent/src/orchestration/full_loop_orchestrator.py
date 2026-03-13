@@ -20,6 +20,7 @@ from openagent.src.agents.verification_agent import VerificationAgent
 from openagent.src.models.evolution_cycle import CycleResult, EvolutionSummary
 from openagent.src.models.planning.roadmap import Roadmap
 from openagent.src.models.code_analysis import Step, ElaboratedTask
+from openagent.src.utils.logger import get_logger
 
 
 class FullLoopOrchestrator:
@@ -30,9 +31,10 @@ class FullLoopOrchestrator:
     rollback recovery, and comprehensive reporting.
     """
     
-    def __init__(self, verbose: bool = True):
+    def __init__(self, verbose: bool = True, logs_dir: str = "logs"):
         """Initialize the full loop orchestrator"""
         self.verbose = verbose
+        self.logger = get_logger(logs_dir)
         self.agents = get_agents()
         self.self_auditor = self.agents["self_auditor"]
         self.designer = self.agents.get("designer")  # DesignerAgent
@@ -79,10 +81,13 @@ class FullLoopOrchestrator:
             # PHASE 1: AUDIT
             # ================================================================
             self._log(f"\n[Phase 1/5] Self-Audit")
+            self.logger.phase_start("Self-Audit", cycle_number)
             
             assessment = self.self_auditor.audit_framework(repository_path)
             cycle_result.audit_result = assessment.dict()
             cycle_result.framework_health_before = assessment.framework_health
+            
+            self.logger.save_artifact(f"assessment_{cycle_number}", assessment.dict(), cycle_number)
             
             self._log(f"Framework health: {assessment.framework_health}", level="detail")
             self._log(
@@ -93,20 +98,26 @@ class FullLoopOrchestrator:
             # Check if framework is at optimal state
             if not assessment.v03_recommended_features:
                 self._log("✓ Framework at optimal state. No more improvements recommended.")
+                self.logger.phase_end("Self-Audit", cycle_number, "optimal")
                 cycle_result.overall_status = "success"
                 cycle_result.next_priority = None
                 return cycle_result
             
+            self.logger.phase_end("Self-Audit", cycle_number, "success")
+
             # PHASE 2: DESIGN
             # ================================================================
             self._log(f"\n[Phase 2/5] Strategic Planning")
+            self.logger.phase_start("Planning", cycle_number)
             
             # For now, use SelfAuditResult to inform design
             # (In production, would use dedicated DesignerAgent)
             roadmap = self._design_from_audit(assessment)
             cycle_result.plan_result = roadmap.dict()
             
+            self.logger.save_artifact(f"roadmap_{cycle_number}", roadmap.dict(), cycle_number)
             self._log(f"Designed roadmap: {len(roadmap.phases)} phases, {len(roadmap.tasks)} tasks", level="detail")
+            self.logger.phase_end("Planning", cycle_number, "success")
             
             # PHASE 3: ELABORATE (Surgical)
             # ================================================================
@@ -171,6 +182,9 @@ class FullLoopOrchestrator:
                 elaborated_tasks.append(elaborated)
                 cycle_result.elaboration_results.append(elaborated.dict())
             
+            self.logger.save_artifact(f"elaboration_{cycle_number}", [t.dict() for t in elaborated_tasks], cycle_number)
+            self.logger.phase_end("Elaboration", cycle_number, "success")
+            
             self._log(f"Elaborated {len(elaborated_tasks)} tasks into {sum(len(t.steps) for t in elaborated_tasks)} steps", level="detail")
             
             # Select first task for execution
@@ -183,6 +197,7 @@ class FullLoopOrchestrator:
             # PHASE 4: EXECUTE
             # ================================================================
             self._log(f"\n[Phase 4/5] Execution: {task_to_execute.title}")
+            self.logger.phase_start("Execution", cycle_number)
             
             execution_report = self.executor.execute_elaborated_task(
                 elaborated_task=task_to_execute,
@@ -192,8 +207,11 @@ class FullLoopOrchestrator:
             )
             cycle_result.execution_result = execution_report.dict()
             
+            self.logger.save_artifact(f"execution_{cycle_number}", execution_report.dict(), cycle_number)
+            
             if execution_report.overall_status != "success":
                 self._log(f"✗ Execution failed: {execution_report.overall_status}", level="detail")
+                self.logger.phase_end("Execution", cycle_number, f"failed: {execution_report.overall_status}")
                 cycle_result.overall_status = "failed"
                 cycle_result.blockers = [
                     f"Execution failed at step: {sr.step_id}"
@@ -202,12 +220,14 @@ class FullLoopOrchestrator:
                 ]
                 return cycle_result
             
+            self.logger.phase_end("Execution", cycle_number, "success")
             self._log(f"✓ Execution successful: {execution_report.steps_executed}/{execution_report.total_steps} steps", level="detail")
             self._log(f"Files created: {len(execution_report.files_created)}, modified: {len(execution_report.files_modified)}", level="detail")
             
             # PHASE 5: VERIFY
             # ================================================================
             self._log(f"\n[Phase 5/5] Verification")
+            self.logger.phase_start("Verification", cycle_number)
             
             # Re-audit to see improvements
             assessment_after = self.self_auditor.audit_framework(repository_path)
@@ -244,15 +264,18 @@ class FullLoopOrchestrator:
                 self._log("No more recommendations. Framework at optimal state.", level="detail")
             
             cycle_result.overall_status = "success"
+            self.logger.phase_end("Verification", cycle_number, "success")
             
         except Exception as e:
             self._log(f"✗ Cycle failed with error: {str(e)}")
+            self.logger.step(f"cycle_{cycle_number}", f"Error: {str(e)}", level="error")
             cycle_result.overall_status = "failed"
             cycle_result.blockers.append(str(e))
         
         finally:
             # Record timing
             cycle_result.duration_seconds = time.time() - cycle_start
+            self.logger.step(f"cycle_{cycle_number}", f"Duration: {cycle_result.duration_seconds:.1f}s")
             self._log(f"\nCycle duration: {cycle_result.duration_seconds:.1f}s", level="detail")
         
         return cycle_result
@@ -326,7 +349,7 @@ class FullLoopOrchestrator:
                     "sequence": 1,
                     "status": "pending",
                     "task_type": "code",
-                    "file_paths": ["src/"],
+                    "file_paths": ["."],
                     "effort_estimate": {
                         "best_case_minutes": 60,
                         "likely_minutes": 120,
@@ -370,6 +393,8 @@ class FullLoopOrchestrator:
         self._log(f"AUTONOMOUS EVOLUTION")
         self._log(f"Max cycles: {max_cycles}")
         self._log(f"{'='*60}")
+        
+        self.logger.phase_start("Evolution", 0)
         
         start_time = datetime.now(timezone.utc)
         cycle_results = []
@@ -427,6 +452,10 @@ class FullLoopOrchestrator:
             total_duration_seconds=(end_time - start_time).total_seconds(),
             final_framework_state=final_assessment.dict(),
         )
+        
+        # Save final summary
+        self.logger.save_artifact("evolution_summary", summary.dict(), 0)
+        self.logger.phase_end("Evolution", 0, "complete")
         
         # Print summary
         self._log(f"\n{'='*60}")
