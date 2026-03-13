@@ -122,11 +122,11 @@ class AssessmentResult(BaseModel):
         description="Issues that block implementation"
     )
     
-    class Config:
-        """Pydantic config for JSON serialization."""
-        json_encoders = {
+    model_config = {
+        "json_encoders": {
             datetime: lambda v: v.isoformat()
         }
+    }
 
 
 # Factory function for easy creation
