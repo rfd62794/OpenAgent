@@ -4,8 +4,8 @@ build-backend = "hatchling.build"
 
 [project]
 name = "openagent"
-version = "0.1.0"
-description = "Add your description here"
+version = "0.2.2"
+description = "Autonomous self-architecting framework"
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
@@ -22,4 +22,4 @@ dependencies = [
 ]
 
 [project.scripts]
-openagent = "openagent.src.cli:main"
+openagent = "src.cli:cli"
