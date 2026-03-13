@@ -3,7 +3,7 @@
 This document provides a formal comparison of available LLMs on OpenRouter to guide cost-effective and high-quality model selection for OpenAgent agents.
 
 ## Executive Summary
-For OpenAgent v0.2+, we prioritize **DeepSeek V3** as the primary engine due to its exceptional cost-to-quality ratio. **Gemini 2.0 Flash** serves as a high-speed, native ADK-compatible alternative.
+OpenAgent v0.2+ has officially moved to **DeepSeek V3** as the **Sovereign Model**. It is the default engine for all agents due to its unmatched balance of frontier-level reasoning and extreme cost efficiency. Gemini 2.0 Flash is maintained as a high-speed fallback.
 
 ## Model Comparison Matrix (Prices per 1M Tokens)
 

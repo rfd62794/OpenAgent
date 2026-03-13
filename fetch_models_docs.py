@@ -28,7 +28,7 @@ def fetch_and_parse_models():
     # Sort models by ID for easier navigation
     models.sort(key=lambda x: x.get("id", ""))
 
-    lines = [
+    full_lines = [
         "# OpenRouter Comprehensive Model List",
         f"\n*Auto-generated on {Path('.').absolute()}*",
         "\nThis document contains a full list of models available via OpenRouter, including pricing and context limits.",
@@ -36,25 +36,53 @@ def fetch_and_parse_models():
         "| :--- | :--- | :--- | :--- | :--- |"
     ]
 
+    free_lines = [
+        "# OpenRouter High-Quality Free Models",
+        f"\n*Auto-generated on {Path('.').absolute()}*",
+        "\nThis document highlights free models on OpenRouter. Note that these often have stricter rate limits.",
+        "\n| Model Name | Model ID | Context | Quality Note |",
+        "| :--- | :--- | :--- | :--- |"
+    ]
+
+    # High quality indicators for free models
+    high_quality_keywords = ["llama-3.1", "llama-3.3", "gemini", "gemma-3", "hermes", "phi-4", "qwen", "mistral-small"]
+
     for model in models:
         name = model.get("name", "Unknown")
         id = model.get("id", "Unknown")
         pricing = model.get("pricing", {})
-        prompt = float(pricing.get("prompt", 0)) * 1000000
-        completion = float(pricing.get("completion", 0)) * 1000000
+        prompt_val = float(pricing.get("prompt", 0))
+        completion_val = float(pricing.get("completion", 0))
+        prompt = prompt_val * 1000000
+        completion = completion_val * 1000000
         context = model.get("context_length", "Unknown")
         
-        # Format pricing to 4 decimal places if small, else 2
+        # Format pricing
         prompt_str = f"{prompt:.4f}" if prompt < 0.01 else f"{prompt:.2f}"
         comp_str = f"{completion:.4f}" if completion < 0.01 else f"{completion:.2f}"
         
-        lines.append(f"| {name} | `{id}` | ${prompt_str} | ${comp_str} | {context} |")
+        full_lines.append(f"| {name} | `{id}` | ${prompt_str} | ${comp_str} | {context} |")
 
-    output_path = Path("docs/openrouter_models_full.md")
-    output_path.parent.mkdir(parents=True, exist_ok=True)
-    output_path.write_text("\n".join(lines), encoding="utf-8")
+        # Check for free
+        if prompt_val == 0 and completion_val == 0:
+            quality_note = "Standard"
+            lower_id = id.lower()
+            if any(kw in lower_id for kw in high_quality_keywords):
+                quality_note = "**High Quality**"
+            
+            free_lines.append(f"| {name} | `{id}` | {context} | {quality_note} |")
+
+    # Save Full List
+    full_path = Path("docs/openrouter_models_full.md")
+    full_path.parent.mkdir(parents=True, exist_ok=True)
+    full_path.write_text("\n".join(full_lines), encoding="utf-8")
     
-    print(f"Successfully saved {len(models)} models to {output_path}")
+    # Save Free List
+    free_path = Path("docs/openrouter_free_models.md")
+    free_path.write_text("\n".join(free_lines), encoding="utf-8")
+    
+    print(f"Successfully saved {len(models)} models to {full_path}")
+    print(f"Successfully saved free models to {free_path}")
 
 if __name__ == "__main__":
     fetch_and_parse_models()
