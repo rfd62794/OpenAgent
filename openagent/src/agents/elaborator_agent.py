@@ -11,7 +11,10 @@ from typing import Optional, Dict, Any
 
 from openagent.src.agents.base_agent import BaseAgent
 from openagent.src.models.planning.task import Task
-from openagent.src.models.code_analysis import CodebaseMap, ElaboratedTask, Step, CodeSnippet, FileChange
+from openagent.src.models.code_analysis import (
+    CodebaseMap, ElaboratedTask, Step, CodeSnippet, 
+    FileChange, StepSkeleton, StepDetail
+)
 from openagent.src.orchestration.openrouter_llm import OpenRouterLLMAdapter
 
 
@@ -21,30 +24,41 @@ class TaskElaboratorAgent(BaseAgent):
     """
     
     ELABORATOR_SYSTEM_PROMPT = """You are an expert code elaborator specializing in Python projects.
-
-Given a task and a codebase map, you will:
-
-1. Identify exact files that need modification
-2. Find insertion points (line numbers)
-3. Reference similar code patterns as templates
-4. Generate concrete steps with file:line references
-5. Estimate effort accurately
-6. Identify blockers and risks
-
-For each step, you MUST include:
-- step_id: unique ID (e.g., step_1)
-- sequence: order number (starting from 1)
-- title: concise title of the step
-- description: clear explanation of what to do
-- action_type: create_file | add_code | modify_code | run_command | review
-- file_path: exact file path relative to repo root (or null for commands)
-- line_number: exactly where to insert/modify (or null)
-- code_to_insert: actual code to add/change (if applicable)
-- estimated_minutes: realistic effort estimate
-- success_criteria: list of items to verify completion
-- validation_method: ast_check | import_test | pytest | manual
-
 Output ONLY valid JSON matching the ElaboratedTask schema. Ensure the JSON is complete and well-formatted."""
+    
+    BLUEPRINT_SYSTEM_PROMPT = """You are an expert technical architect and planner.
+Your role is to break down a high-level coding task into a sequence of atomic, logical steps.
+
+Each step should cover one clear implementation detail:
+1. File creation
+2. Model definition
+3. Logic implementation
+4. Import updates
+5. CLI wiring
+6. Verification/testing
+
+Guidelines:
+- 4-8 steps per task is ideal.
+- No code generation yet—just the skeleton.
+- Identify exact file paths and estimated line numbers.
+
+Output MUST be a JSON array of StepSkeleton objects."""
+
+    FLESH_OUT_SYSTEM_PROMPT = """You are an expert Python developer.
+Your role is to take a specific step skeleton and generate the exact code and validation criteria for it.
+
+You will be given:
+1. The overall task context.
+2. The specific step skeleton (what to do).
+3. Codebase analysis (existing patterns, files, and classes).
+
+Generate:
+- Exact code to insert/add.
+- Precise success criteria.
+- Realistic effort estimate.
+- Validation method (ast_check, import_test, pytest).
+
+Output MUST be a JSON object matching the StepDetail schema."""
     
     def __init__(
         self,
@@ -294,6 +308,161 @@ Return ONLY valid JSON matching the ElaboratedTask schema.
                     blockers=[f"Failed to parse LLM response: {str(final_err)}"],
                     execution_order=[]
                 )
+
+    def blueprint_task(
+        self,
+        task: Task,
+        verbose: bool = False,
+    ) -> List[StepSkeleton]:
+        """
+        Pass 1: Generate step outlines (skeletons) without code.
+        """
+        if verbose:
+            print(f"  Pass 1: Blueprinting steps for '{task.title}'...")
+
+        prompt = f"""
+Task: {task.title}
+Goal: {task.description}
+Task Type: {task.task_type}
+Target Files: {task.file_paths}
+
+Break this task into 4-8 atomic implementation steps (skeletons).
+"""
+        llm_response = self._generate(
+            prompt=prompt,
+            system_prompt=self.BLUEPRINT_SYSTEM_PROMPT,
+            temperature=0.3,
+            max_tokens=2000,
+        )
+
+        skeletons = self._parse_step_skeletons(llm_response.get("text", ""))
+        
+        if verbose:
+            print(f"    ✓ Blueprinted {len(skeletons)} steps")
+            
+        return skeletons
+
+    def flesh_out_step(
+        self,
+        skeleton: StepSkeleton,
+        codebase_map: CodebaseMap,
+        task_context: dict,
+        verbose: bool = False,
+    ) -> StepDetail:
+        """
+        Pass 2: Generate exact code and details for a single step.
+        """
+        if verbose:
+            print(f"    Pass 2: Fleshing out '{skeleton.title}'...")
+
+        # Build context from codebase map if file exists
+        file_context = ""
+        if skeleton.file_path and skeleton.file_path in codebase_map.files:
+            info = codebase_map.files[skeleton.file_path]
+            file_context = f"Target File: {skeleton.file_path}\nClasses: {[c.name for c in info.classes]}\nFunctions: {[f.name for f in info.functions]}"
+
+        prompt = f"""
+GLOBAL TASK CONTEXT:
+Title: {task_context.get('title')}
+Description: {task_context.get('description')}
+
+SPECIFIC STEP TO FLESH OUT:
+Step ID: {skeleton.step_id}
+Title: {skeleton.title}
+Action: {skeleton.action_type}
+File: {skeleton.file_path or 'N/A'}
+Line: {skeleton.line_number or 'N/A'}
+Description: {skeleton.description}
+
+CODEBASE CONTEXT:
+{file_context}
+
+Generate the exact implementation details (code, validation, effort).
+"""
+        llm_response = self._generate(
+            prompt=prompt,
+            system_prompt=self.FLESH_OUT_SYSTEM_PROMPT,
+            temperature=0.2, # Low for precision
+            max_tokens=4000,
+        )
+
+        detail = self._parse_step_detail(llm_response.get("text", ""), skeleton)
+        
+        if verbose:
+            print(f"      ✓ Detail generated ({detail.estimated_minutes} min)")
+            
+        return detail
+
+    def _parse_step_skeletons(self, text: str) -> List[StepSkeleton]:
+        """Parse the blueprint JSON array of skeletons."""
+        try:
+            json_str = self._extract_json(text)
+            data = json.loads(json_str)
+            if not isinstance(data, list):
+                if isinstance(data, dict) and "steps" in data:
+                    data = data["steps"]
+                else:
+                    data = [data]
+            
+            return [StepSkeleton(**item) for item in data]
+        except Exception as e:
+            print(f"Error parsing step skeletons: {e}")
+            return []
+
+    def _parse_step_detail(self, text: str, skeleton: StepSkeleton) -> StepDetail:
+        """Parse the flesh-out JSON object for a single step."""
+        json_str = ""
+        try:
+            json_str = self._extract_json(text)
+            data = json.loads(json_str)
+            
+            # Ensure step_id consistency
+            data["step_id"] = skeleton.step_id
+            
+            return StepDetail(**data)
+        except Exception as e:
+            # Fallback for parsing errors in a single step
+            print(f"Error parsing step detail for {skeleton.step_id}: {e}")
+            
+            # Try once to clean JSON if it was a formatting error
+            try:
+                cleaned = re.sub(r',\s*([\]}])', r'\1', json_str)
+                data = json.loads(cleaned)
+                data["step_id"] = skeleton.step_id
+                return StepDetail(**data)
+            except Exception:
+                pass
+                
+            return StepDetail(
+                step_id=skeleton.step_id,
+                code_to_insert=f"# TODO: Implement {skeleton.title}",
+                estimated_minutes=15,
+                success_criteria=[f"Identify implementation for {skeleton.title}"],
+                validation_method="manual"
+            )
+
+    def _extract_json(self, text: str) -> str:
+        """Robustly extract JSON from LLM text."""
+        if "```json" in text:
+            text = text.split("```json")[-1].split("```")[0].strip()
+        elif "```" in text:
+            text = text.split("```")[-1].split("```")[0].strip()
+        
+        start = text.find("[")
+        obj_start = text.find("{")
+        
+        if start == -1 or (obj_start != -1 and obj_start < start):
+            start = obj_start
+            
+        end = text.rfind("]")
+        obj_end = text.rfind("}")
+        
+        if end == -1 or (obj_end != -1 and obj_end > end):
+            end = obj_end
+            
+        if start != -1 and end != -1:
+            return text[start:end+1]
+        return text
 
     def _parse_json_dict(self, parsed: Dict[str, Any], task: Task) -> ElaboratedTask:
         """Helper to create ElaboratedTask from a successfully parsed dictionary."""
