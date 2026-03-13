@@ -178,6 +178,78 @@ def evolve_continuous(verbose: bool, interval: int):
 
 
 @cli.command()
+@click.option("--verbose", "-v", is_flag=True, help="Verbose output")
+@click.option("--output", "-o", type=click.Path(), help="Save roadmap to file")
+@click.option("--self-audit", is_flag=True, help="Audit OpenAgent for planning")
+def plan(verbose: bool, output: Optional[str], self_audit: bool):
+    """
+    Generate a hierarchical development roadmap.
+    
+    OpenAgent will analyze current state and design a multi-phase upgrade plan.
+    
+    EXAMPLE:
+        openagent plan --self-audit
+    """
+    from .orchestration.evolution_orchestrator import EvolutionOrchestrator
+    
+    orchestrator = EvolutionOrchestrator()
+    # Correct path for OpenAgent root
+    openagent_root = str(Path(__file__).parent.parent.parent)
+    
+    result = orchestrator.plan_evolution(openagent_root)
+    
+    if result["success"]:
+        roadmap_data = result["roadmap_data"]
+        summary = result["summary"]
+        
+        click.echo(f"\n📐 Roadmap Generated: {roadmap_data.get('roadmap_id')}")
+        click.echo(f"📊 Summary:")
+        click.echo(f"   Goals: {summary.get('total_goals')}")
+        click.echo(f"   Phases: {summary.get('total_phases')}")
+        click.echo(f"   Milestones: {summary.get('total_milestones')}")
+        click.echo(f"   Tasks: {summary.get('total_tasks')}")
+        click.echo(f"   Estimated Effort: {summary.get('estimated_effort_days')} days")
+        click.echo(f"   Risk Level: {summary.get('risk_level')}")
+        
+        if output:
+            output_path = Path(output)
+            output_path.write_text(json.dumps(roadmap_data, indent=2), encoding="utf-8")
+            click.echo(f"\n📝 Roadmap saved to {output}")
+    else:
+        click.echo(f"\n❌ Planning failed: {result.get('error')}", err=True)
+        sys.exit(1)
+
+
+@cli.command()
+@click.option("--roadmap", type=click.Path(exists=True), help="Path to roadmap JSON")
+def progress(roadmap: str):
+    """
+    Show progress against a development roadmap.
+    
+    EXAMPLE:
+        openagent progress --roadmap roadmap.json
+    """
+    if not roadmap:
+        click.echo("❌ Please provide a roadmap file path.")
+        return
+        
+    roadmap_data = json.loads(Path(roadmap).read_text())
+    
+    click.echo(f"\n📈 Progress for {roadmap_data.get('roadmap_id')}")
+    click.echo("=" * 60)
+    
+    for phase in roadmap_data.get("phases", []):
+        status_icon = "✅" if phase.get("status") == "complete" else "🔄"
+        click.echo(f"{status_icon} Phase {phase.get('phase_number')}: {phase.get('title')}")
+        
+        for ms_id in phase.get("milestones", []):
+            ms = next((m for m in roadmap_data.get("milestones", []) if m["milestone_id"] == ms_id), None)
+            if ms:
+                ms_status = "✅" if ms.get("status") == "completed" else "⚪"
+                click.echo(f"   {ms_status} Milestone: {ms.get('title')}")
+
+
+@cli.command()
 def status():
     """
     Show OpenAgent status and configuration.

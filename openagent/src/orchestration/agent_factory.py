@@ -94,6 +94,25 @@ class AgentFactory:
         return self_auditor
     
     @staticmethod
+    def create_designer_agent() -> DesignerAgent:
+        """
+        Create DesignerAgent with all necessary tools.
+        
+        Returns:
+            Configured DesignerAgent
+        """
+        designer = DesignerAgent()
+        
+        # Register tools
+        designer.register_tools([
+            scan_repository,
+            read_document,
+            parse_spec_md,
+        ])
+        
+        return designer
+
+    @staticmethod
     def create_all_agents() -> Dict[str, Any]:
         """
         Create and return all agents.
