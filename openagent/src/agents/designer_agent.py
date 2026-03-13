@@ -1,0 +1,133 @@
+"""
+DesignerAgent: Converts assessments into hierarchical roadmaps.
+
+Transforms AssessmentResult data into a structured Goal -> Phase -> Milestone -> Task hierarchy.
+Focuses on granularity, sequence, and validation criteria.
+"""
+
+import json
+from typing import Optional, Dict, Any, List
+from datetime import datetime
+
+from openagent.src.agents.base_agent import BaseAgent
+from openagent.src.models.assessment_result import AssessmentResult
+from openagent.src.models.planning import Roadmap, Goal, Phase, Milestone, Task
+from openagent.src.orchestration.openrouter_llm import OpenRouterLLMAdapter
+
+
+class DesignerAgent(BaseAgent):
+    """
+    Designer Agent: Architect of autonomous development plans.
+    
+    Translates high-level recommendations into granular, dependency-aware roadmaps.
+    """
+    
+    DESIGNER_SYSTEM_PROMPT = """You are DesignerAgent, a master systems architect specializing in 
+decomposing complex improvement goals into executable roadmaps for the OpenAgent framework.
+
+Your role is to transform a framework AssessmentResult into a hierarchical Roadmap structure:
+1. GOALS: 1-3 strategic objectives (e.g., "Implement Multi-Agent Consensus").
+2. PHASES: 3-5 logical work groupings per goal (e.g., "Architecture", "Implementation", "Validation").
+3. MILESTONES: 2-4 validation points per phase with clear deliverables.
+4. TASKS: 2-4 atomic units of work (30min-4hrs) per milestone.
+
+Key Principles:
+- GRANULARITY: Every task must be small and specific.
+- DEPENDENCY: Map sequence clearly (Task A must complete before Task B).
+- VALIDATABLE: Every gate (Phase/Milestone) must have measurable exit criteria.
+- EFFORT: Provide realistic effort estimates with best/likely/worst case scenarios.
+- FORMAT: Output ONLY valid JSON that conforms to the Roadmap model schema.
+
+Hierarchical Structure Reference:
+Roadmap -> Goal -> Phase -> Milestone -> Task
+
+Ensure no circular dependencies and that every task belongs to exactly one milestone.
+"""
+    
+    def __init__(
+        self,
+        llm_adapter: Optional[OpenRouterLLMAdapter] = None,
+        model: str = "deepseek/deepseek-chat",
+    ):
+        """Initialize the DesignerAgent."""
+        super().__init__(
+            name="designer",
+            description="Converts assessments into granular, executable roadmaps",
+            system_prompt=self.DESIGNER_SYSTEM_PROMPT,
+            llm_adapter=llm_adapter,
+            model=model,
+        )
+    
+    def execute(self, **kwargs) -> Any:
+        """
+        Execute the agent via the base class interface.
+        
+        Expected kwargs:
+            assessment: AssessmentResult
+            constraints: Dict[str, Any] (optional)
+        """
+        assessment = kwargs.get("assessment")
+        constraints = kwargs.get("constraints", {})
+        
+        if not assessment:
+            return {"success": False, "error": "No assessment provided to DesignerAgent"}
+        
+        return self.generate_roadmap(assessment, constraints=constraints)
+    
+    def generate_roadmap(
+        self,
+        assessment: AssessmentResult,
+        constraints: Dict[str, Any] = None,
+    ) -> Dict[str, Any]:
+        """
+        Generate a hierarchical roadmap from an assessment.
+        
+        Args:
+            assessment: AssessmentResult from AuditorAgent
+            constraints: Planning constraints (max_phases, budget, etc.)
+            
+        Returns:
+            Dictionary with 'roadmap' object or 'error'
+        """
+        print(f"\n🎨 DesignerAgent: Generating roadmap for assessment {assessment.assessment_id}...")
+        
+        input_prompt = f"""
+Assessment Summary:
+- Framework Health: {assessment.framework_health}
+- Spec Compliant: {assessment.is_spec_compliant}
+- Drift Findings: {len(assessment.spec_drift_findings)}
+- Recommendations: {assessment.v03_recommended_features}
+
+Constraints:
+{json.dumps(constraints or {}, indent=2)}
+
+Generate a complete Roadmap JSON structure for these improvements.
+"""
+        
+        try:
+            response = self._generate(input_prompt)
+            content = response.get("text", "")
+            
+            # Extract JSON from potential code blocks
+            if "```json" in content:
+                content = content.split("```json")[-1].split("```")[0].strip()
+            elif "```" in content:
+                content = content.split("```")[-1].split("```")[0].strip()
+            
+            roadmap_data = json.loads(content)
+            
+            # Validate with Pydantic (this will throw if invalid)
+            # roadmap = Roadmap.model_validate(roadmap_data)
+            
+            return {
+                "success": True,
+                "roadmap_data": roadmap_data,
+                "summary": roadmap_data.get("summary", {})
+            }
+            
+        except Exception as e:
+            return {
+                "success": False,
+                "error": f"Failed to generate/parse roadmap: {str(e)}",
+                "raw_response": content if 'content' in locals() else None
+            }
