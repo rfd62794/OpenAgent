@@ -1,11 +1,13 @@
-"""Tests for autonomous execution layer"""
-
 import pytest
 import os
 from pathlib import Path
+from dotenv import load_dotenv
 from openagent.src.agents.executor_agent import ExecutorAgent
 from openagent.src.models.code_analysis import ElaboratedTask, Step
 from openagent.src.models.execution import ExecutionReport
+
+# Load environment variables for OpenRouter API Key
+load_dotenv()
 
 
 def test_executor_agent_initialization():
