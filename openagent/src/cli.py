@@ -11,7 +11,7 @@ from pathlib import Path
 from typing import Optional
 
 import click
-from dotenv import load_dotenv
+from dotenv import load_dotenv, find_dotenv
 
 from .orchestration.orchestrator import get_orchestrator
 
@@ -21,7 +21,7 @@ from .orchestration.orchestrator import get_orchestrator
 def cli():
     """OpenAgent v0.2: Spec-Driven Development Framework"""
     # Load environment variables from .env if present
-    load_dotenv()
+    load_dotenv(find_dotenv())
 
 
 @cli.command()

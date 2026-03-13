@@ -34,9 +34,17 @@ class OpenRouterLLMAdapter:
         
         self.model = model
         self.base_url = base_url
+        
+        # OpenRouter-specific headers for better routing and metadata
+        extra_headers = {
+            "HTTP-Referer": "https://github.com/OpenAgent/OpenAgent",
+            "X-Title": "OpenAgent v0.2",
+        }
+        
         self.client = OpenAI(
-            api_key=self.api_key,
-            base_url=self.base_url
+            api_key=self.api_key.strip() if self.api_key else None,
+            base_url=self.base_url,
+            default_headers=extra_headers
         )
     
     def generate(
