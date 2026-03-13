@@ -1,5 +1,6 @@
 """Tests for CoderAgent."""
 
+import os
 import pytest
 from datetime import datetime
 from openagent.src.agents.coder_agent import CoderAgent
