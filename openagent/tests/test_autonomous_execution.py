@@ -22,15 +22,20 @@ def test_executor_execute_create_file(tmp_path):
     task = ElaboratedTask(
         task_id="test_create",
         title="Test Create",
+        original_task={},
+        refined_effort_minutes=5,
+        refined_risk_level="low",
         steps=[
             Step(
                 step_id="step_1",
                 sequence=1,
                 title="Create Test File",
+                description="Creates a test file.",
                 action_type="create_file",
                 file_path=test_file,
                 code_to_insert="Hello World",
-                estimated_minutes=1
+                estimated_minutes=1,
+                validation_method="ast_check"
             )
         ]
     )
@@ -105,7 +110,21 @@ def test_executor_verify_execution(tmp_path):
     # Valid syntax
     (tmp_path / "valid.py").write_text("def f(): pass", encoding="utf-8")
     task_valid = ElaboratedTask(
-        task_id="v1", title="Valid", steps=[Step(step_id="s1", sequence=1, title="T", action_type="create_file", file_path="valid.py")]
+        task_id="v1", 
+        title="Valid", 
+        original_task={},
+        refined_effort_minutes=1,
+        refined_risk_level="low",
+        steps=[Step(
+            step_id="s1", 
+            sequence=1, 
+            title="T", 
+            description="T",
+            action_type="create_file", 
+            file_path="valid.py",
+            estimated_minutes=1,
+            validation_method="ast_check"
+        )]
     )
     is_ok, errors = executor._verify_execution(task_valid, str(tmp_path))
     assert is_ok
@@ -114,7 +133,21 @@ def test_executor_verify_execution(tmp_path):
     # Invalid syntax
     (tmp_path / "invalid.py").write_text("def f(:", encoding="utf-8")
     task_invalid = ElaboratedTask(
-        task_id="v2", title="Invalid", steps=[Step(step_id="s2", sequence=1, title="T", action_type="create_file", file_path="invalid.py")]
+        task_id="v2", 
+        title="Invalid", 
+        original_task={},
+        refined_effort_minutes=1,
+        refined_risk_level="low",
+        steps=[Step(
+            step_id="s2", 
+            sequence=1, 
+            title="T", 
+            description="T",
+            action_type="create_file", 
+            file_path="invalid.py",
+            estimated_minutes=1,
+            validation_method="ast_check"
+        )]
     )
     is_ok, errors = executor._verify_execution(task_invalid, str(tmp_path))
     assert not is_ok
