@@ -13,7 +13,7 @@ from collections import defaultdict
 
 # Use relative imports within the package context if needed, 
 # but for standalone analysis we can use absolute from src
-from openagent.src.models.code_analysis import (
+from src.models.code_analysis import (
     FileInfo, ClassInfo, MethodInfo, AttributeInfo, FunctionInfo,
     DirInfo, CodebaseMap, ImportGraph, ImportEdge, InsertionPoint
 )

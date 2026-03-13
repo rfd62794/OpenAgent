@@ -9,10 +9,10 @@ import json
 from typing import Optional, Dict, Any, List
 from datetime import datetime
 
-from openagent.src.agents.base_agent import BaseAgent
-from openagent.src.models.assessment_result import AssessmentResult
-from openagent.src.models.planning import Roadmap, Goal, Phase, Milestone, Task
-from openagent.src.orchestration.openrouter_llm import OpenRouterLLMAdapter
+from src.agents.base_agent import BaseAgent
+from src.models.assessment_result import AssessmentResult
+from src.models.planning import Roadmap, Goal, Phase, Milestone, Task
+from src.orchestration.openrouter_llm import OpenRouterLLMAdapter
 
 
 class DesignerAgent(BaseAgent):

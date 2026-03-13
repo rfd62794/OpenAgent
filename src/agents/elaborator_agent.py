@@ -9,13 +9,13 @@ import json
 from datetime import datetime
 from typing import Optional, Dict, Any
 
-from openagent.src.agents.base_agent import BaseAgent
-from openagent.src.models.planning.task import Task
-from openagent.src.models.code_analysis import (
+from src.agents.base_agent import BaseAgent
+from src.models.planning.task import Task
+from src.models.code_analysis import (
     CodebaseMap, ElaboratedTask, Step, CodeSnippet, 
     FileChange, StepSkeleton, StepDetail
 )
-from openagent.src.orchestration.openrouter_llm import OpenRouterLLMAdapter
+from src.orchestration.openrouter_llm import OpenRouterLLMAdapter
 
 
 class TaskElaboratorAgent(BaseAgent):

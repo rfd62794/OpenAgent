@@ -161,8 +161,8 @@ def evolve(cycles: int, output: Optional[str], logs: str, verbose: bool):
     from .orchestration.full_loop_orchestrator import FullLoopOrchestrator
     
     orchestrator = FullLoopOrchestrator(verbose=verbose, logs_dir=logs)
-    # Correct path for OpenAgent root from within openagent/src/cli.py
-    openagent_root = str(Path(__file__).parent.parent.parent)
+    # Correct path for OpenAgent root from within src/cli.py
+    openagent_root = str(Path(__file__).parent.parent)
     
     summary = orchestrator.evolve_autonomous(
         repository_path=openagent_root,

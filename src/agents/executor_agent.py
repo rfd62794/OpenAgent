@@ -13,12 +13,12 @@ from pathlib import Path
 from typing import Optional, Dict, Any, List, Tuple
 from datetime import datetime, timezone
 
-from openagent.src.agents.base_agent import BaseAgent
-from openagent.src.models.directive import Directive, CodeChange
-from openagent.src.models.planning.task import Task
-from openagent.src.models.code_analysis import ElaboratedTask, Step
-from openagent.src.models.execution import ExecutionContext, StepResult, ExecutionReport
-from openagent.src.orchestration.openrouter_llm import OpenRouterLLMAdapter
+from src.agents.base_agent import BaseAgent
+from src.models.directive import Directive, CodeChange
+from src.models.planning.task import Task
+from src.models.code_analysis import ElaboratedTask, Step
+from src.models.execution import ExecutionContext, StepResult, ExecutionReport
+from src.orchestration.openrouter_llm import OpenRouterLLMAdapter
 
 
 class ExecutorAgent(BaseAgent):

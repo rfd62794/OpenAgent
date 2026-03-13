@@ -12,15 +12,15 @@ from pathlib import Path
 from datetime import datetime, timezone
 from typing import Optional, List
 
-from openagent.src.orchestration.agent_factory import get_agents
-from openagent.src.orchestration.granular_orchestrator import GranularPlanningOrchestrator
-from openagent.src.analysis.project_analyzer import PythonProjectAnalyzer
-from openagent.src.agents.executor_agent import ExecutorAgent
-from openagent.src.agents.verification_agent import VerificationAgent
-from openagent.src.models.evolution_cycle import CycleResult, EvolutionSummary
-from openagent.src.models.planning.roadmap import Roadmap
-from openagent.src.models.code_analysis import Step, ElaboratedTask
-from openagent.src.utils.logger import get_logger
+from src.orchestration.agent_factory import get_agents
+from src.orchestration.granular_orchestrator import GranularPlanningOrchestrator
+from src.analysis.project_analyzer import PythonProjectAnalyzer
+from src.agents.executor_agent import ExecutorAgent
+from src.agents.verification_agent import VerificationAgent
+from src.models.evolution_cycle import CycleResult, EvolutionSummary
+from src.models.planning.roadmap import Roadmap
+from src.models.code_analysis import Step, ElaboratedTask
+from src.utils.logger import get_logger
 
 
 class FullLoopOrchestrator:
