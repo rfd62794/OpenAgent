@@ -1,256 +1,433 @@
 {
-  "roadmap": {
-    "name": "OpenAgent v0.3 Improvement Roadmap",
-    "goals": [
-      {
-        "name": "Dynamic Agent Orchestration",
-        "phases": [
-          {
-            "name": "Architecture Design",
-            "milestones": [
-              {
-                "name": "Orchestration Protocol Specification",
-                "tasks": [
-                  {
-                    "name": "Define agent registration API contract",
-                    "effort": {
-                      "best_case": 1,
-                      "likely": 2,
-                      "worst_case": 3
-                    },
-                    "dependencies": []
-                  },
-                  {
-                    "name": "Design heartbeat/healthcheck mechanism",
-                    "effort": {
-                      "best_case": 2,
-                      "likely": 3,
-                      "worst_case": 4
-                    },
-                    "dependencies": [
-                      "Define agent registration API contract"
-                    ]
-                  }
-                ],
-                "validation": "Approved design document with peer review"
-              },
-              {
-                "name": "Core Component Implementation",
-                "tasks": [
-                  {
-                    "name": "Implement agent registry service",
-                    "effort": {
-                      "best_case": 3,
-                      "likely": 4,
-                      "worst_case": 6
-                    },
-                    "dependencies": [
-                      "Orchestration Protocol Specification"
-                    ]
-                  },
-                  {
-                    "name": "Build task delegation router",
-                    "effort": {
-                      "best_case": 4,
-                      "likely": 6,
-                      "worst_case": 8
-                    },
-                    "dependencies": [
-                      "Implement agent registry service"
-                    ]
-                  }
-                ],
-                "validation": "Passing integration tests with mock agents"
-              }
-            ]
-          },
-          {
-            "name": "Validation",
-            "milestones": [
-              {
-                "name": "Load Testing",
-                "tasks": [
-                  {
-                    "name": "Create simulated agent swarm (100+ nodes)",
-                    "effort": {
-                      "best_case": 2,
-                      "likely": 3,
-                      "worst_case": 4
-                    },
-                    "dependencies": [
-                      "Core Component Implementation"
-                    ]
-                  },
-                  {
-                    "name": "Execute stress test scenarios",
-                    "effort": {
-                      "best_case": 3,
-                      "likely": 4,
-                      "worst_case": 6
-                    },
-                    "dependencies": [
-                      "Create simulated agent swarm (100+ nodes)"
-                    ]
-                  }
-                ],
-                "validation": "90% success rate under peak load conditions"
-              }
-            ]
-          }
-        ]
-      },
-      {
-        "name": "Standardized Error Handling Framework",
-        "phases": [
-          {
-            "name": "Error Taxonomy",
-            "milestones": [
-              {
-                "name": "Classification System",
-                "tasks": [
-                  {
-                    "name": "Catalog existing error conditions",
-                    "effort": {
-                      "best_case": 2,
-                      "likely": 3,
-                      "worst_case": 4
-                    },
-                    "dependencies": []
-                  },
-                  {
-                    "name": "Define severity hierarchy (FATAL/ERROR/WARN)",
-                    "effort": {
-                      "best_case": 1,
-                      "likely": 2,
-                      "worst_case": 3
-                    },
-                    "dependencies": [
-                      "Catalog existing error conditions"
-                    ]
-                  }
-                ],
-                "validation": "Approved error classification matrix"
-              }
-            ]
-          },
-          {
-            "name": "Implementation",
-            "milestones": [
-              {
-                "name": "Core Handler",
-                "tasks": [
-                  {
-                    "name": "Implement base error decorator",
-                    "effort": {
-                      "best_case": 3,
-                      "likely": 4,
-                      "worst_case": 5
-                    },
-                    "dependencies": [
-                      "Classification System"
-                    ]
-                  },
-                  {
-                    "name": "Build recovery strategy registry",
-                    "effort": {
-                      "best_case": 2,
-                      "likely": 3,
-                      "worst_case": 4
-                    },
-                    "dependencies": [
-                      "Implement base error decorator"
-                    ]
-                  }
-                ],
-                "validation": "90% code coverage on handler unit tests"
-              }
-            ]
-          }
-        ]
-      },
-      {
-        "name": "Automated Documentation Generation",
-        "phases": [
-          {
-            "name": "Toolchain Setup",
-            "milestones": [
-              {
-                "name": "Documentation Pipeline",
-                "tasks": [
-                  {
-                    "name": "Integrate API spec generator (OpenAPI/Swagger)",
-                    "effort": {
-                      "best_case": 2,
-                      "likely": 3,
-                      "worst_case": 4
-                    },
-                    "dependencies": []
-                  },
-                  {
-                    "name": "Configure automated doc deployment",
-                    "effort": {
-                      "best_case": 1,
-                      "likely": 2,
-                      "worst_case": 3
-                    },
-                    "dependencies": [
-                      "Integrate API spec generator (OpenAPI/Swagger)"
-                    ]
-                  }
-                ],
-                "validation": "Successful CI/CD pipeline execution"
-              }
-            ]
-          },
-          {
-            "name": "Content Generation",
-            "milestones": [
-              {
-                "name": "Agent Capability Docs",
-                "tasks": [
-                  {
-                    "name": "Implement agent self-description endpoint",
-                    "effort": {
-                      "best_case": 3,
-                      "likely": 4,
-                      "worst_case": 5
-                    },
-                    "dependencies": [
-                      "Documentation Pipeline"
-                    ]
-                  },
-                  {
-                    "name": "Build template system for agent pages",
-                    "effort": {
-                      "best_case": 2,
-                      "likely": 3,
-                      "worst_case": 4
-                    },
-                    "dependencies": [
-                      "Implement agent self-description endpoint"
-                    ]
-                  }
-                ],
-                "validation": "Sample documentation for 3 core agents"
-              }
-            ]
-          }
-        ]
-      }
-    ],
-    "cross_cutting": {
-      "dependencies": [
-        {
-          "from": "Standardized Error Handling Framework.Core Handler",
-          "to": "Dynamic Agent Orchestration.Core Component Implementation",
-          "type": "integration"
-        },
-        {
-          "from": "Automated Documentation Generation.Agent Capability Docs",
-          "to": "Dynamic Agent Orchestration.Validation.Load Testing",
-          "type": "data"
-        }
+  "roadmap_id": "roadmap_20231115_agent_improvements",
+  "source_assessment": "assessment_20231115_agent_framework",
+  "goals": [
+    {
+      "goal_id": "G1",
+      "title": "Dynamic Agent Scaling",
+      "description": "Implement dynamic scaling of agents based on workload demands",
+      "status": "planned",
+      "priority": "high",
+      "success_criteria": [
+        "Scale up/down within 5 minutes of load change",
+        "Maintain performance under 2x normal load"
+      ],
+      "related_phases": [
+        "P1",
+        "P2"
+      ]
+    },
+    {
+      "goal_id": "G2",
+      "title": "Agent Health Monitoring",
+      "description": "Implement comprehensive health monitoring and auto-recovery",
+      "status": "planned",
+      "priority": "high",
+      "success_criteria": [
+        "99.9% agent uptime",
+        "Auto-recovery within 3 minutes of failure"
+      ],
+      "related_phases": [
+        "P3",
+        "P4"
       ]
     }
+  ],
+  "phases": [
+    {
+      "phase_id": "P1",
+      "phase_number": 1,
+      "title": "Scaling Core Infrastructure",
+      "description": "Build foundational scaling components",
+      "goal_id": "G1",
+      "status": "planned",
+      "priority": 1,
+      "timeline": {
+        "estimated_days": 5
+      },
+      "milestones": [
+        "M1",
+        "M2"
+      ],
+      "entry_criteria": [],
+      "exit_criteria": [
+        "M2 completed"
+      ],
+      "dependencies": [],
+      "risk_level": "medium"
+    },
+    {
+      "phase_id": "P2",
+      "phase_number": 2,
+      "title": "Workload Balancing",
+      "description": "Implement intelligent workload distribution",
+      "goal_id": "G1",
+      "status": "planned",
+      "priority": 2,
+      "timeline": {
+        "estimated_days": 4
+      },
+      "milestones": [
+        "M3",
+        "M4"
+      ],
+      "entry_criteria": [
+        "P1 completed"
+      ],
+      "exit_criteria": [
+        "M4 completed"
+      ],
+      "dependencies": [
+        "P1"
+      ],
+      "risk_level": "medium"
+    },
+    {
+      "phase_id": "P3",
+      "phase_number": 3,
+      "title": "Monitoring System",
+      "description": "Build health monitoring framework",
+      "goal_id": "G2",
+      "status": "planned",
+      "priority": 1,
+      "timeline": {
+        "estimated_days": 3
+      },
+      "milestones": [
+        "M5",
+        "M6"
+      ],
+      "entry_criteria": [],
+      "exit_criteria": [
+        "M6 completed"
+      ],
+      "dependencies": [],
+      "risk_level": "low"
+    },
+    {
+      "phase_id": "P4",
+      "phase_number": 4,
+      "title": "Auto-Recovery",
+      "description": "Implement automatic failure recovery",
+      "goal_id": "G2",
+      "status": "planned",
+      "priority": 2,
+      "timeline": {
+        "estimated_days": 4
+      },
+      "milestones": [
+        "M7",
+        "M8"
+      ],
+      "entry_criteria": [
+        "P3 completed"
+      ],
+      "exit_criteria": [
+        "M8 completed"
+      ],
+      "dependencies": [
+        "P3"
+      ],
+      "risk_level": "medium"
+    }
+  ],
+  "milestones": [
+    {
+      "milestone_id": "M1",
+      "title": "Scaling Controller",
+      "description": "Develop core scaling decision logic",
+      "phase_id": "P1",
+      "sequence": 1,
+      "status": "pending",
+      "deliverables": [
+        "Scaling algorithm",
+        "Configuration schema"
+      ],
+      "acceptance_criteria": [
+        "Handles 100+ agent instances",
+        "Responds within 30 seconds"
+      ],
+      "effort_estimate": {
+        "best_case_hours": 8,
+        "likely_hours": 16,
+        "worst_case_hours": 24
+      },
+      "dependencies": [],
+      "validation_method": "load_test"
+    },
+    {
+      "milestone_id": "M2",
+      "title": "Resource Allocation",
+      "description": "Implement dynamic resource assignment",
+      "phase_id": "P1",
+      "sequence": 2,
+      "status": "pending",
+      "deliverables": [
+        "Resource manager",
+        "Allocation API"
+      ],
+      "acceptance_criteria": [
+        "Supports CPU/memory allocation",
+        "5% or less resource waste"
+      ],
+      "effort_estimate": {
+        "best_case_hours": 12,
+        "likely_hours": 20,
+        "worst_case_hours": 30
+      },
+      "dependencies": [
+        "M1"
+      ],
+      "validation_method": "resource_test"
+    },
+    {
+      "milestone_id": "M3",
+      "title": "Workload Metrics",
+      "description": "Implement workload measurement system",
+      "phase_id": "P2",
+      "sequence": 1,
+      "status": "pending",
+      "deliverables": [
+        "Metrics collector",
+        "Dashboard"
+      ],
+      "acceptance_criteria": [
+        "Tracks 10+ workload metrics",
+        "Updates every 30 seconds"
+      ],
+      "effort_estimate": {
+        "best_case_hours": 6,
+        "likely_hours": 12,
+        "worst_case_hours": 18
+      },
+      "dependencies": [
+        "M2"
+      ],
+      "validation_method": "metric_test"
+    },
+    {
+      "milestone_id": "M4",
+      "title": "Balancing Algorithm",
+      "description": "Implement intelligent workload distribution",
+      "phase_id": "P2",
+      "sequence": 2,
+      "status": "pending",
+      "deliverables": [
+        "Balancer service",
+        "Configuration UI"
+      ],
+      "acceptance_criteria": [
+        "Reduces hotspots by 80%",
+        "Adds <5% overhead"
+      ],
+      "effort_estimate": {
+        "best_case_hours": 16,
+        "likely_hours": 24,
+        "worst_case_hours": 32
+      },
+      "dependencies": [
+        "M3"
+      ],
+      "validation_method": "balance_test"
+    },
+    {
+      "milestone_id": "M5",
+      "title": "Health Metrics",
+      "description": "Define and collect health indicators",
+      "phase_id": "P3",
+      "sequence": 1,
+      "status": "pending",
+      "deliverables": [
+        "Health schema",
+        "Metrics pipeline"
+      ],
+      "acceptance_criteria": [
+        "Tracks 15+ health metrics",
+        "1-second resolution"
+      ],
+      "effort_estimate": {
+        "best_case_hours": 8,
+        "likely_hours": 12,
+        "worst_case_hours": 16
+      },
+      "dependencies": [],
+      "validation_method": "health_test"
+    },
+    {
+      "milestone_id": "M6",
+      "title": "Alerting System",
+      "description": "Implement threshold-based alerts",
+      "phase_id": "P3",
+      "sequence": 2,
+      "status": "pending",
+      "deliverables": [
+        "Alert manager",
+        "Notification system"
+      ],
+      "acceptance_criteria": [
+        "5-second alert latency",
+        "Supports 3+ notification channels"
+      ],
+      "effort_estimate": {
+        "best_case_hours": 6,
+        "likely_hours": 10,
+        "worst_case_hours": 14
+      },
+      "dependencies": [
+        "M5"
+      ],
+      "validation_method": "alert_test"
+    },
+    {
+      "milestone_id": "M7",
+      "title": "Failure Detection",
+      "description": "Implement automated failure detection",
+      "phase_id": "P4",
+      "sequence": 1,
+      "status": "pending",
+      "deliverables": [
+        "Failure detector",
+        "Diagnostic logs"
+      ],
+      "acceptance_criteria": [
+        "Detects 95% of failures",
+        "3-second detection time"
+      ],
+      "effort_estimate": {
+        "best_case_hours": 10,
+        "likely_hours": 16,
+        "worst_case_hours": 22
+      },
+      "dependencies": [
+        "M6"
+      ],
+      "validation_method": "failure_test"
+    },
+    {
+      "milestone_id": "M8",
+      "title": "Recovery Automation",
+      "description": "Implement self-healing mechanisms",
+      "phase_id": "P4",
+      "sequence": 2,
+      "status": "pending",
+      "deliverables": [
+        "Recovery manager",
+        "Fallback system"
+      ],
+      "acceptance_criteria": [
+        "90% automatic recovery rate",
+        "3-minute max recovery time"
+      ],
+      "effort_estimate": {
+        "best_case_hours": 12,
+        "likely_hours": 20,
+        "worst_case_hours": 28
+      },
+      "dependencies": [
+        "M7"
+      ],
+      "validation_method": "recovery_test"
+    }
+  ],
+  "tasks": [
+    {
+      "task_id": "T1",
+      "title": "Design Scaling Algorithm",
+      "description": "Create initial scaling decision logic design",
+      "milestone_id": "M1",
+      "sequence": 1,
+      "status": "pending",
+      "task_type": "design",
+      "file_paths": [
+        "docs/scaling/algorithm.md"
+      ],
+      "effort_estimate": {
+        "best_case_minutes": 60,
+        "likely_minutes": 90,
+        "worst_case_minutes": 120
+      },
+      "dependencies": [],
+      "acceptance_criteria": [
+        "Approved by architect"
+      ]
+    },
+    {
+      "task_id": "T2",
+      "title": "Implement Scaling Core",
+      "description": "Code the main scaling decision logic",
+      "milestone_id": "M1",
+      "sequence": 2,
+      "status": "pending",
+      "task_type": "code",
+      "file_paths": [
+        "src/scaling/controller.py"
+      ],
+      "effort_estimate": {
+        "best_case_minutes": 120,
+        "likely_minutes": 180,
+        "worst_case_minutes": 240
+      },
+      "dependencies": [
+        "T1"
+      ],
+      "acceptance_criteria": [
+        "Passes unit tests"
+      ]
+    },
+    {
+      "task_id": "T3",
+      "title": "Design Resource Allocation",
+      "description": "Create resource allocation schema",
+      "milestone_id": "M2",
+      "sequence": 1,
+      "status": "pending",
+      "task_type": "design",
+      "file_paths": [
+        "docs/resources/allocation.md"
+      ],
+      "effort_estimate": {
+        "best_case_minutes": 90,
+        "likely_minutes": 120,
+        "worst_case_minutes": 150
+      },
+      "dependencies": [
+        "T1"
+      ],
+      "acceptance_criteria": [
+        "Approved by team"
+      ]
+    },
+    {
+      "task_id": "T4",
+      "title": "Build Allocation API",
+      "description": "Implement resource assignment endpoints",
+      "milestone_id": "M2",
+      "sequence": 2,
+      "status": "pending",
+      "task_type": "code",
+      "file_paths": [
+        "src/resources/api.py"
+      ],
+      "effort_estimate": {
+        "best_case_minutes": 150,
+        "likely_minutes": 210,
+        "worst_case_minutes": 300
+      },
+      "dependencies": [
+        "T3"
+      ],
+      "acceptance_criteria": [
+        "Passes integration tests"
+      ]
+    }
+  ],
+  "summary": {
+    "total_goals": 2,
+    "total_phases": 4,
+    "total_milestones": 8,
+    "total_tasks": 4,
+    "estimated_effort_days": 16.0,
+    "critical_path_days": 14.0,
+    "risk_level": "medium"
   }
 }
