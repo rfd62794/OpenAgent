@@ -443,6 +443,14 @@ Break this task into 4-8 atomic implementation steps (skeletons).
         if verbose:
             print(f"    Pass 2: Fleshing out '{skeleton.title}'...")
 
+        # CONSTRAINT: Check if target file exists for modify operations
+        if skeleton.action_type == "modify_code" and skeleton.file_path:
+            existing_files = list(codebase_map.files.keys())
+            if skeleton.file_path not in existing_files:
+                if verbose:
+                    print(f"    ⚠️  Note: {skeleton.file_path} doesn't exist, converting to 'create_file'")
+                skeleton.action_type = "create_file"
+
         # Build context from codebase map if file exists
         file_context = ""
         if skeleton.file_path and skeleton.file_path in codebase_map.files:
