@@ -142,8 +142,9 @@ def full_workflow(repository_path: str, verbose: bool, output: Optional[str]):
 @cli.command()
 @click.option("--cycles", "-c", type=int, default=3, help="Number of evolution cycles")
 @click.option("--output", "-o", type=click.Path(), help="Save summary to file")
+@click.option("--logs", "-l", type=click.Path(), default="logs", help="Log directory")
 @click.option("--verbose", "-v", is_flag=True, help="Verbose output")
-def evolve(cycles: int, output: Optional[str], verbose: bool):
+def evolve(cycles: int, output: Optional[str], logs: str, verbose: bool):
     """
     Run autonomous evolution loop.
     
@@ -156,7 +157,7 @@ def evolve(cycles: int, output: Optional[str], verbose: bool):
     """
     from .orchestration.full_loop_orchestrator import FullLoopOrchestrator
     
-    orchestrator = FullLoopOrchestrator(verbose=verbose)
+    orchestrator = FullLoopOrchestrator(verbose=verbose, logs_dir=logs)
     # Correct path for OpenAgent root from within openagent/src/cli.py
     openagent_root = str(Path(__file__).parent.parent.parent)
     
@@ -170,6 +171,11 @@ def evolve(cycles: int, output: Optional[str], verbose: bool):
         output_path = orchestrator.save_evolution_summary(summary, output)
         click.echo(f"\n📝 Summary saved to {output_path}")
     
+    # Show log location
+    log_file = orchestrator.logger.get_log_file()
+    click.echo(f"\n📋 Full log: {log_file}")
+    click.echo(f"📁 Artifacts: {logs}/")
+    
     # Final status
     click.echo(f"\n{'='*60}")
     click.echo(f"Evolution complete!")
@@ -182,8 +188,9 @@ def evolve(cycles: int, output: Optional[str], verbose: bool):
 
 @cli.command()
 @click.option("--cycles", "-c", type=int, default=1, help="Number of cycles")
+@click.option("--logs", "-l", type=click.Path(), default="logs", help="Log directory")
 @click.option("--verbose", "-v", is_flag=True, help="Verbose output")
-def evolve_debug(cycles: int, verbose: bool):
+def evolve_debug(cycles: int, logs: str, verbose: bool):
     """
     Run evolution with full debugging output.
     
@@ -192,7 +199,7 @@ def evolve_debug(cycles: int, verbose: bool):
     """
     from .orchestration.full_loop_orchestrator import FullLoopOrchestrator
     
-    orchestrator = FullLoopOrchestrator(verbose=True)
+    orchestrator = FullLoopOrchestrator(verbose=True, logs_dir=logs)
     openagent_root = str(Path(__file__).parent.parent.parent)
     
     summary = orchestrator.evolve_autonomous(

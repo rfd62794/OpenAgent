@@ -1,2 +1,6 @@
+.pytest.ini
+logs/
+*.log
+v
 .env
 __pycache__
