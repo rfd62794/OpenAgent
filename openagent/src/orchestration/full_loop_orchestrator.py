@@ -165,7 +165,7 @@ class FullLoopOrchestrator:
                     refined_risk_level="low" if total_minutes < 120 else "medium",
                     blockers=[],
                     dependencies=task.dependencies,
-                    execution_order=[s.step_id for s in steps]
+                    execution_order=[s.sequence for s in steps]
                 )
                 
                 elaborated_tasks.append(elaborated)
