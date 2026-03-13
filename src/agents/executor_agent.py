@@ -212,6 +212,23 @@ Output status in JSON format."""
             return result
             
         try:
+            # VALIDATION: Check required fields for action type
+            if step.action_type == "modify_code":
+                if not step.before_code:
+                    return StepResult(
+                        step_id=step.step_id,
+                        status="skipped",
+                        output=f"Skipped: modify_code requires before_code",
+                    )
+            
+            if step.action_type in ["add_code", "modify_code"]:
+                if not step.code_to_insert:
+                    return StepResult(
+                        step_id=step.step_id,
+                        status="skipped",
+                        output=f"Skipped: {step.action_type} requires code_to_insert",
+                    )
+
             if step.action_type == "create_file":
                 msg = self._do_create_file(step, repo_path)
                 result.status = "success"

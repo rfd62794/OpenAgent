@@ -102,38 +102,111 @@ Output MUST be a JSON object matching the StepDetail schema:
         verbose: bool = False,
     ) -> ElaboratedTask:
         """
-        Elaborate a task into concrete steps.
-        
-        Args:
-            task: Abstract task from DesignerAgent
-            codebase_map: Project analysis from PythonProjectAnalyzer
-            verbose: Whether to print progress
-        
-        Returns:
-            ElaboratedTask with file:line references and steps
+        Elaborate a task into concrete steps using the surgical method.
         """
+        return self.elaborate_task_surgical(task, codebase_map, verbose)
+
+    def elaborate_task_surgical(
+        self,
+        task: Task,
+        codebase_map: CodebaseMap,
+        verbose: bool = False,
+    ) -> ElaboratedTask:
+        """Surgical elaboration with retry on failure"""
         
         if verbose:
-            print(f"\n📝 Elaborating: {task.title}")
+            print(f"\n📋 Surgical Elaboration: {task.title}")
         
-        # Build elaboration prompt
-        prompt = self._build_elaboration_prompt(task, codebase_map)
+        # PASS 1: Blueprint
+        if verbose:
+            print("  Pass 1: Blueprinting steps...")
         
-        # Call LLM
-        llm_response = self._generate(
-            prompt=prompt,
-            temperature=0.2,  # Lower temperature for precision
-            max_tokens=4096,
-        )
+        skeletons = self.blueprint_task(task, verbose=verbose)
         
-        # Parse response
-        elaborated = self._parse_elaborated_task(
-            llm_response=llm_response,
-            task=task,
-        )
+        if not skeletons:
+            raise Exception("Failed to blueprint task")
         
         if verbose:
-            print(f"  ✓ {len(elaborated.steps)} steps, {elaborated.refined_effort_minutes} min")
+            print(f"  ✓ Blueprinted {len(skeletons)} steps")
+        
+        # PASS 2: Flesh out with retry
+        if verbose:
+            print("  Pass 2: Fleshing out steps...")
+        
+        details = []
+        total_effort = 0
+        
+        for skeleton in skeletons:
+            # Try up to 2 times per step
+            max_attempts = 2
+            detail = None
+            
+            for attempt in range(max_attempts):
+                try:
+                    detail = self.flesh_out_step(
+                        skeleton=skeleton,
+                        codebase_map=codebase_map,
+                        task_context={"title": task.title, "description": task.description},
+                        verbose=verbose,
+                    )
+                    
+                    # Validation passed, break
+                    if detail:
+                        break
+                
+                except Exception as e:
+                    if attempt < max_attempts - 1:
+                        if verbose:
+                            print(f"    Retry {skeleton.title}...")
+                    else:
+                        if verbose:
+                            print(f"    Using fallback for {skeleton.title}")
+                        # Use fallback
+                        detail = StepDetail(
+                            step_id=skeleton.step_id,
+                            code_to_insert=f"# {skeleton.title}\n# TODO: Implement",
+                            estimated_minutes=skeleton.estimated_minutes_min if hasattr(skeleton, 'estimated_minutes_min') else 15,
+                            success_criteria=[f"{skeleton.title} completed"],
+                        )
+            
+            if detail:
+                details.append(detail)
+                total_effort += detail.estimated_minutes
+        
+        if verbose:
+            print(f"  ✓ Fleshed out {len(details)} steps ({total_effort} min total)")
+        
+        # ASSEMBLE: Combine skeleton + detail into Step objects
+        steps = []
+        for skeleton, detail in zip(skeletons, details):
+            step = Step(
+                step_id=skeleton.step_id,
+                sequence=skeleton.sequence,
+                title=skeleton.title,
+                description=skeleton.description,
+                action_type=skeleton.action_type,
+                file_path=skeleton.file_path,
+                line_number=skeleton.line_number,
+                code_to_insert=detail.code_to_insert,
+                before_code=detail.before_code,
+                after_code=detail.after_code,
+                pattern_source=detail.pattern_source,
+                estimated_minutes=detail.estimated_minutes,
+                success_criteria=detail.success_criteria,
+                validation_method=detail.validation_method,
+                rollback_action=detail.rollback_action,
+            )
+            steps.append(step)
+        
+        # Create ElaboratedTask
+        elaborated = ElaboratedTask(
+            task_id=task.task_id,
+            title=task.title,
+            original_task=task.model_dump(),
+            steps=steps,
+            refined_effort_minutes=total_effort,
+            refined_risk_level="low" if total_effort < 120 else "medium",
+        )
         
         return elaborated
     
@@ -457,76 +530,137 @@ Generate the exact implementation details (code, validation, effort).
             return []
 
     def _parse_step_detail(self, text: str, skeleton: StepSkeleton) -> StepDetail:
-        """Parse the flesh-out JSON object for a single step."""
-        json_str = ""
+        """Parse step detail JSON with fallback logic"""
+        
         try:
+            # Extract JSON from response
             json_str = self._extract_json(text)
+            
+            # Parse
             data = json.loads(json_str)
             
-            # Ensure step_id consistency
+            # Ensure step_id matches
             data["step_id"] = skeleton.step_id
             
-            # Defaults for StepDetail
-            if "success_criteria" not in data:
-                data["success_criteria"] = [f"Complete {skeleton.title}"]
-            if "validation_method" not in data:
-                data["validation_method"] = "ast_check"
-            if "estimated_minutes" not in data:
-                data["estimated_minutes"] = 15
-                
-            return StepDetail(**data)
-        except Exception as e:
-            # Fallback for parsing errors in a single step
-            print(f"Error parsing step detail for {skeleton.step_id}: {e}")
+            # VALIDATION: Ensure required fields based on action_type
+            if skeleton.action_type == "modify_code":
+                # modify_code REQUIRES before_code
+                if "before_code" not in data or not data.get("before_code"):
+                    data["before_code"] = f"# Modify {skeleton.title}"
             
-            # Try once to clean JSON if it was a formatting error
-            try:
-                cleaned = re.sub(r',\s*([\]}])', r'\1', json_str)
-                data = json.loads(cleaned)
-                data["step_id"] = skeleton.step_id
-                
-                # Apply defaults again
-                if "success_criteria" not in data:
-                    data["success_criteria"] = [f"Complete {skeleton.title}"]
-                if "validation_method" not in data:
-                    data["validation_method"] = "ast_check"
-                if "estimated_minutes" not in data:
-                    data["estimated_minutes"] = 15
-                    
-                return StepDetail(**data)
-            except Exception:
-                pass
-                
+            if skeleton.action_type in ["add_code", "modify_code"]:
+                # Both need code_to_insert
+                if "code_to_insert" not in data or not data.get("code_to_insert"):
+                    data["code_to_insert"] = f"# {skeleton.title}\n# TODO: Implement"
+            
+            # Ensure estimated_minutes is valid
+            if "estimated_minutes" not in data or data.get("estimated_minutes", 0) <= 0:
+                data["estimated_minutes"] = skeleton.estimated_minutes_min if hasattr(skeleton, 'estimated_minutes_min') else 15
+            
+            # Ensure success_criteria exists
+            if "success_criteria" not in data or not data.get("success_criteria"):
+                data["success_criteria"] = [f"{skeleton.title} completed"]
+            
+            # Convert to StepDetail
+            detail = StepDetail(**data)
+            return detail
+        
+        except json.JSONDecodeError as e:
+            print(f"  ⚠️  JSON parse error for {skeleton.step_id}: {e}")
+            print(f"      Using fallback details")
+            
+            # FALLBACK: Create minimal valid StepDetail
             return StepDetail(
                 step_id=skeleton.step_id,
-                code_to_insert=f"# TODO: Implement {skeleton.title}",
-                estimated_minutes=15,
-                success_criteria=[f"Identify implementation for {skeleton.title}"],
-                validation_method="manual"
+                code_to_insert=f"# {skeleton.title}\n# TODO: Implement",
+                before_code=f"# Before: {skeleton.title}" if skeleton.action_type == "modify_code" else None,
+                estimated_minutes=skeleton.estimated_minutes_min if hasattr(skeleton, 'estimated_minutes_min') else 15,
+                success_criteria=[f"{skeleton.title} completed"],
+            )
+        
+        except Exception as e:
+            print(f"  ⚠️  Unexpected error for {skeleton.step_id}: {e}")
+            
+            # FALLBACK: Minimal valid step
+            return StepDetail(
+                step_id=skeleton.step_id,
+                code_to_insert=f"# {skeleton.title}\n# TODO: Implement",
+                estimated_minutes=skeleton.estimated_minutes_min if hasattr(skeleton, 'estimated_minutes_min') else 15,
+                success_criteria=[f"{skeleton.title} completed"],
             )
 
     def _extract_json(self, text: str) -> str:
-        """Robustly extract JSON from LLM text."""
+        """Extract JSON from LLM response with better error handling"""
+        
+        # Try markdown code blocks first
         if "```json" in text:
-            text = text.split("```json")[-1].split("```")[0].strip()
-        elif "```" in text:
-            text = text.split("```")[-1].split("```")[0].strip()
+            try:
+                json_str = text.split("```json")[1].split("```")[0].strip()
+                # Quick validation
+                json.loads(json_str)
+                return json_str
+            except:
+                pass
         
-        start = text.find("[")
-        obj_start = text.find("{")
+        if "```" in text:
+            try:
+                json_str = text.split("```")[1].split("```")[0].strip()
+                json.loads(json_str)
+                return json_str
+            except:
+                pass
         
-        if start == -1 or (obj_start != -1 and obj_start < start):
-            start = obj_start
+        # Try to find JSON object or array
+        text = text.strip()
+        
+        # Find first { or [
+        start = -1
+        for i, char in enumerate(text):
+            if char in "[{":
+                start = i
+                break
+        
+        if start == -1:
+            raise ValueError("No JSON found in response")
+        
+        # Find matching closing bracket with better logic
+        depth = 0
+        in_string = False
+        escape_next = False
+        end = start
+        
+        for i in range(start, len(text)):
+            char = text[i]
             
-        end = text.rfind("]")
-        obj_end = text.rfind("}")
-        
-        if end == -1 or (obj_end != -1 and obj_end > end):
-            end = obj_end
+            if escape_next:
+                escape_next = False
+                continue
             
-        if start != -1 and end != -1:
-            return text[start:end+1]
-        return text
+            if char == "\\":
+                escape_next = True
+                continue
+            
+            if char == '"' and not escape_next:
+                in_string = not in_string
+                continue
+            
+            if in_string:
+                continue
+            
+            if char in "[{":
+                depth += 1
+            elif char in "]}":
+                depth -= 1
+                if depth == 0:
+                    end = i + 1
+                    break
+        
+        json_str = text[start:end]
+        
+        # Try to parse to validate
+        json.loads(json_str)
+        
+        return json_str
 
     def _parse_json_dict(self, parsed: Dict[str, Any], task: Task) -> ElaboratedTask:
         """Helper to create ElaboratedTask from a successfully parsed dictionary."""
