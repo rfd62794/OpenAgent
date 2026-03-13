@@ -17,11 +17,24 @@ from .orchestration.orchestrator import get_orchestrator
 
 
 @click.group()
-@click.version_option("0.2-alpha")
+@click.version_option("0.2.2")
 def cli():
-    """OpenAgent v0.2: Spec-Driven Development Framework"""
-    # Load environment variables from .env if present
-    load_dotenv(find_dotenv())
+    """
+    OpenAgent v0.2.2: Autonomous Self-Architecting Framework
+    
+    Commands:
+    - audit: Audit a repository
+    - self-audit: Audit OpenAgent itself
+    - plan: Generate strategic roadmap
+    - elaborate: Convert plan to executable steps
+    - execute-task: Execute elaborated task
+    - evolve: Autonomous evolution loop (MAIN COMMAND)
+    - evolve-debug: Evolution with debugging
+    
+    Core workflow:
+      openagent evolve --cycles 5
+    """
+    pass
 
 
 @cli.command()
@@ -126,55 +139,65 @@ def full_workflow(repository_path: str, verbose: bool, output: Optional[str]):
 
 
 @cli.command()
+@click.option("--cycles", "-c", type=int, default=3, help="Number of evolution cycles")
+@click.option("--output", "-o", type=click.Path(), help="Save summary to file")
 @click.option("--verbose", "-v", is_flag=True, help="Verbose output")
-@click.option("--cycles", "-c", type=int, default=1, help="Number of evolution cycles")
-@click.option("--dry-run", is_flag=True, help="Don't apply code changes")
-def evolve(verbose: bool, cycles: int, dry_run: bool):
+def evolve(cycles: int, output: Optional[str], verbose: bool):
     """
-    Execute autonomous evolution cycles.
+    Run autonomous evolution loop.
     
-    OpenAgent will analyze itself and autonomously plan improvements.
+    OpenAgent evolves itself autonomously for N cycles:
+    Each cycle: Audit → Plan → Elaborate → Execute → Verify
     
     EXAMPLE:
         openagent evolve --cycles 3
+        openagent evolve --cycles 5 --output evolution-summary.json
     """
-    from .orchestration.evolution_orchestrator import EvolutionOrchestrator
+    from .orchestration.full_loop_orchestrator import FullLoopOrchestrator
     
-    click.echo(f"\n🚀 Starting autonomous evolution ({cycles} cycles)...")
-    if dry_run:
-        click.echo("   [DRY RUN MODE - no changes will be applied]")
-    
-    orchestrator = EvolutionOrchestrator()
+    orchestrator = FullLoopOrchestrator(verbose=verbose)
     # Correct path for OpenAgent root from within openagent/src/cli.py
     openagent_root = str(Path(__file__).parent.parent.parent)
     
-    result = orchestrator.evolve_one_cycle(openagent_root, max_cycles=cycles, dry_run=dry_run)
+    summary = orchestrator.evolve_autonomous(
+        repository_path=openagent_root,
+        max_cycles=cycles,
+    )
     
-    click.echo(f"\n📊 Evolution Summary")
-    click.echo(f"   Cycles executed: {len(result['cycles'])}")
+    # Save if requested
+    if output:
+        output_path = orchestrator.save_evolution_summary(summary, output)
+        click.echo(f"\n📝 Summary saved to {output_path}")
     
-    for cycle in result['cycles']:
-        click.echo(f"\n   Cycle {cycle['cycle']}:")
-        click.echo(f"      Recommendation: {cycle['recommendation']}")
-        click.echo(f"      Health: {cycle['before_health']} → {cycle['after_health']}")
+    # Final status
+    click.echo(f"\n{'='*60}")
+    click.echo(f"Evolution complete!")
+    click.echo(f"Cycles: {summary.cycles_completed}/{summary.total_cycles}")
+    click.echo(f"Health: {summary.health_start} → {summary.health_end}")
+    click.echo(f"Files created: {summary.total_files_created}")
+    click.echo(f"Duration: {summary.total_duration_seconds:.1f}s")
+    click.echo(f"{'='*60}")
 
 
-@cli.command(name="evolve-continuous")
+@cli.command()
+@click.option("--cycles", "-c", type=int, default=1, help="Number of cycles")
 @click.option("--verbose", "-v", is_flag=True, help="Verbose output")
-@click.option("--interval", type=int, default=3600, help="Interval in seconds")
-def evolve_continuous(verbose: bool, interval: int):
+def evolve_debug(cycles: int, verbose: bool):
     """
-    Run continuous autonomous evolution.
+    Run evolution with full debugging output.
     
-    OpenAgent will continuously improve itself indefinitely.
+    EXAMPLE:
+        openagent evolve-debug --cycles 1 --verbose
     """
-    from .orchestration.evolution_orchestrator import EvolutionOrchestrator
+    from .orchestration.full_loop_orchestrator import FullLoopOrchestrator
     
-    orchestrator = EvolutionOrchestrator()
+    orchestrator = FullLoopOrchestrator(verbose=True)
     openagent_root = str(Path(__file__).parent.parent.parent)
     
-    click.echo(f"\n🔄 Entering continuous evolution mode (interval: {interval}s)...")
-    orchestrator.continuous_evolution(openagent_root, interval_seconds=interval)
+    summary = orchestrator.evolve_autonomous(
+        repository_path=openagent_root,
+        max_cycles=cycles,
+    )
 
 
 @cli.command()
