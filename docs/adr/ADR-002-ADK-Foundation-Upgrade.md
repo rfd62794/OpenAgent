@@ -1,33 +1,27 @@
-# ADR-002: Upgrading OpenAgent to Leverage Google ADK
+# ADR-002: Upgrading OpenAgent to Leverage Google ADK Foundation
 
 ## Status
 Proposed
 
 ## Context
-OpenAgent v0.1 has proven the value of spec-driven development and constitutional governance. However, the current architecture is monolithic and difficult to extend for multi-agent or remote scenarios. Google's Agent Development Kit (ADK) provides a standardized, model-agnostic framework for building and orchestrating agents, which directly overlaps with OpenAgent's infrastructure needs.
+OpenAgent v0.1 was built as a proof-of-concept for spec-driven development. While successful, its monolithic architecture in `cli.py` and hardcoded agent logic in `assessor.py` make it difficult to extend for complex, multi-layered projects. Google's Agent Development Kit (ADK) provides a standardized, model-agnostic foundation for agent orchestration that directly addresses these scaling challenges.
 
 ## Decision
-Upgrade OpenAgent v0.2 to use Google ADK as its foundational engine for:
-1. **Agent Definitions**: Replace custom classes with ADK `Agent` abstractions.
-2. **Orchestration**: Use ADK's `Orchestrator` to manage the lifecycle of an audit/development session.
-3. **Tool Management**: Standardize skeletal "skills" (scan, read, write) as ADK `@tools`.
-
-We will keep OpenAgent's signature value-adds:
-- **The Constitution**: Governing principles for repository management.
-- **Spec-Drift Auditor**: The unique logic for validating code against `SPEC.md`.
-- **Habit Inference**: The weighted history engine.
+Upgrade the OpenAgent foundation to v0.2 by adopting Google ADK as its core orchestrator. This involves:
+1. Migrating monolithic logic to specialized ADK `Agent` classes.
+2. Replacing custom CLI flow control with ADK's `Orchestrator`.
+3. Standardizing internal repository skills as ADK-accessible `@tools`.
 
 ## Rationale
-- **Development Velocity**: ADK removes the need to maintain custom model routing and tool-calling boilerplate.
-- **Extensibility**: ADK's multi-agent patterns enable future growth into specialized expert agents (e.g., Security, QA, Frontend).
-- **Standardization**: Aligning with a Google-maintained framework positions OpenAgent as a professional, scalable tool rather than a custom script.
-- **Ecosystem Compatibility**: Eases future integration with Vertex AI and other cloud-agent services.
+- **Infrastructure Offload**: ADK handles the complexities of tool calling, model routing, and structured output validation, allowing OpenAgent to focus on its unique "Governance" value.
+- **Multi-Agent Readiness**: ADK enables the vision of a "Collaborative Fleet" where multiple agents can verify work against the Constitution.
+- **Ecosystem Alignment**: This positions OpenAgent within the broader Google AI ecosystem, easing future integration with Vertex AI Agent Engine.
 
 ## Consequences
-- **Positive**: cleaner codebase, more modular architecture, natively supports web-based debugging, easier multi-model testing.
-- **Negative**: introduces an external dependency, requires significant refactor of `cli.py`, learning curve for existing contributors.
+- **Positive**: cleaner codebase, more robust parsing, lower maintenance on "plumbing" code, and a native path to web-based visual auditing.
+- **Negative**: introduction of an external dependency (`google-adk`), breaking internal API changes, and initial refactoring overhead.
 
 ## Alternatives Considered
-1. **Maintain v0.1**: Rejected. Monolithic architecture inhibits the vision of a "Collaborative Agent Fleet".
-2. **Build Custom Orchestrator**: Rejected. Reinventing the wheel on agent-to-agent communication logic.
-3. **Hard Fork ADK**: Rejected. Losing the benefit of upstream fixes and ecosystem compatibility.
+- **Keep v0.1 core**: Rejected. Monolith inhibits scaling and makes "multi-agent collaboration" a significant technical debt project.
+- **Build custom SDK**: Rejected. "Reinventing the wheel" on agent orchestration logic that Google is already maintaining.
+- **Pure ADK move**: Rejected. Losing OpenAgent's Constitution and spec-drift logic is a non-starter. v0.2 is an *upgrade*, not a *replacement*.

@@ -1,46 +1,40 @@
 # OpenAgent v0.2 Upgrade Specification
 
-## 1. Vision (Summary)
-Upgrade OpenAgent from a monolithic CLI to a modular, ADK-powered framework that enhances orchestration, tool management, and multi-agent synergy while maintaining strict constitutional governance.
+## 1. Vision
+Transform OpenAgent into a modular, ADK-powered governance framework that leverages multi-agent collaboration to eliminate context drift and "vibe-coding" at scale.
 
-## 2. Upgrade Scope
+## 2. Upgrade Scope Breakdown
 
-### Phase 1: Foundation (The ADK Core)
-- **ADK Integration**: Replace custom orchestration in `cli.py` with the ADK `Orchestrator`.
-- **Component Refactoring**: Move `StateAssessor` and `DirectiveWriter` into specialized ADK `Agent` classes.
-- **Skill Export**: Register `RepoScanner`, `DocReader`, and `StateWriter` as ADK `@tool` decorated functions.
-- **Backward Compatibility**: Ensure existing `AGENT_CONTRACT.md` and `current.md` schemas remain supported.
+### Phase 1: Core ADK Integration (Foundational)
+- **Integration Layer**: Initialize ADK `Orchestrator` to manage the `run_flow()` lifecycle.
+- **Primary Agents**: Refactor `assessor.py` into `AuditorAgent` and `writer.py` into `CoderAgent`.
+- **Skill Export**: Wrap `RepoScanner`, `DocReader`, and `StateWriter` as ADK `@tools`.
+- **Testing**: Establish integration tests using ADK's local execution mode.
 
-### Phase 2: Enhanced Capabilities
-- **Multi-Agent Flow**: Implement a collaborative session where an "Auditor" agent explicitly approves the "Developer" agent's directive before it is presented to the user.
-- **Habit Integration**: Refactor `HabitEngine` to use ADK for its internal LLM reasoning.
-- **Web Dashboard**: Enable the ADK Web interface for visual session debugging.
+### Phase 2: Enhanced Capabilities (Orchestration)
+- **Multi-Agent Sessions**: Enable sessions where the `AuditorAgent` verifies the `CoderAgent`'s output against `SPEC.md` before user presentation.
+- **Habit Integration**: Refactor `HabitEngine` as an asynchronous analyst agent that updates `habits.md` in the background.
+- **Web Dashboard**: Expose the ADK web interface for visual session monitoring.
 
-### Phase 3: Next-Gen Features
-- **Remote Orchestration**: Support for Vertex AI Agent Engine for distributed auditing.
-- **Self-Healing Specification**: Agents can propose `SPEC.md` updates when they detect architectural gaps during implementation.
+### Phase 3: Next-Gen Features (Scaling)
+- **Dynamic Spec Generation**: Enable agents to propose architectural `SPEC.md` updates when implementing complex features.
+- **Cloud Readiness**: Path to Vertex AI Agent Engine for distributed repository auditing.
 
-## 3. Component Mapping (v0.1 -> v0.2)
-| v0.1 Core | v0.2 Upgrade |
-| :--- | :--- |
-| `cli.py` -> `run_flow()` | `ADK.Orchestrator` |
-| `StateAssessor.assess()` | `AuditorAgent.run()` |
-| `DirectiveWriter.write()` | `CoderAgent.run()` |
-| `RepoScanner` | `Tool: scan_repository` |
-| `DocReader` | `Tool: read_docs` |
-| `StateWriter` | `Tool: update_state` |
+## 3. Component Mapping
+| v0.1 Module | v0.2 ADK Replacement | API Integration |
+| :--- | :--- | :--- |
+| `openagent/cli.py` | `adk.Orchestrator` | Control Loop |
+| `assessor.py` | `AuditorAgent` (adk.Agent) | Structured Output (AssessmentResult) |
+| `writer.py` | `CoderAgent` (adk.Agent) | Tool Usage (`RepoScanner`, `DocReader`) |
+| `memory/` | `adk.Memory` / `StateStore` | Persistent Context |
 
-## 4. Breaking Changes
-- **Internal API**: Any code directly importing `cli.py` or `assessor.py` will require updates to use the new `Agent` interfaces.
-- **Environment**: Requirement for `google-adk` package in `pyproject.toml`.
-- **CLI Commands**: `openagent` commands may be aliased or migrated to an `adk`-compatible pattern.
+## 4. Breaking Changes & Backward Compatibility
+- **Breaking**: Direct imports of `StateAssessor` or `DirectiveWriter` will fail. Use the ADK Agent interfaces.
+- **Compatibility**: The `AGENT_CONTRACT.md` and `docs/state/current.md` schemas will remain unchanged to prevent breaking v0.1 target repositories.
+- **Fallback**: v0.1 modules will be kept in a `legacy/` namespace temporarily during the alpha phase.
 
-## 5. Backward Compatibility
-- OpenAgent v0.2 MUST support existing Phase 1–7 repositories without modification to their `AGENT_CONTRACT.md`.
-- The `memory/` directory and `.env` structure must remain compatible.
-
-## 6. Success Criteria
-- [ ] `uv run openagent audit` succeeds using ADK-based orchestration.
-- [ ] Zero regressions in spec-drift detection accuracy.
-- [ ] 0 failing / 0 skipped test floor maintained across all v0.1 tests.
-- [ ] Directive generation quality remains equal or superior to v0.1.
+## 5. Success Criteria
+- [ ] Successful `openagent audit` run using ADK-based `AuditorAgent`.
+- [ ] Zero regressions in the `68/0/0` test floor metric.
+- [ ] ADK Web dashboard correctly displays the repository's functional hierarchy.
+- [ ] 100% compliance with existing `CONSTITUTION.md` invariants.

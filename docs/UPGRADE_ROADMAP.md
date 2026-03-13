@@ -1,23 +1,28 @@
-# OpenAgent v0.2 Upgrade Roadmap
+# OpenAgent v0.1 -> v0.2 Upgrade Roadmap
 
-## Phase 1: Foundation (Sprint 1 — "The Bridge")
-**Goal**: Establish the ADK orchestration core and refactor primary agents.
-- **W1.1**: Install `google-adk` and create foundational `Agent` classes for Auditor and Coder.
-- **W1.2**: Refactor `cli.py` to use ADK `Orchestrator` for the main audit loop.
-- **W1.3**: Export repository scanning and state writing as ADK `@tools`.
-- **W1.4**: Validate backward compatibility with v0.1 `AGENT_CONTRACT.md`.
-- **Deliverable**: OpenAgent v0.2-alpha.
+## Phase 1: Foundation (The Bridge) — 1-2 Weeks
+**Goal**: Integrate ADK core and refactor primary single-agent orchestration.
+- **Task 1.1**: Install `google-adk` and configure model routing.
+- **Task 1.2**: Refactor `assessor.py` into a specialized ADK `AuditorAgent`.
+- **Task 1.3**: Refactor `writer.py` into a specialized ADK `CoderAgent`.
+- **Task 1.4**: Re-implement `cli.py` flow using `adk.Orchestrator`.
+- **Milestone**: Successful `openagent audit` run using the new ADK core.
 
-## Phase 2: Enhancement (Sprint 2 — "The Fleet")
-**Goal**: Implement multi-agent collaboration and habit integration.
-- **W2.1**: Implement "Collaborative Consensus": Auditor agent must sign off on Coder agent's directive.
-- **W2.2**: Integrate `HabitEngine` results directly into the Orchestrator's prompt context.
-- **W2.3**: Enable ADK Web interface for session visualization and debugging.
-- **Deliverable**: OpenAgent v0.2-beta.
+## Phase 2: Enhancement (The Fleet) — 2-3 Weeks
+**Goal**: Implement multi-agent collaboration and UI observability.
+- **Task 2.1**: Implement Collaborative Consensus: `AuditorAgent` must review and approve `CoderAgent` proposals.
+- **Task 2.2**: Integrate `HabitEngine` as an analyst skill that updates context in real-time.
+- **Task 2.3**: Enable ADK Web Dashboard for live session inspection.
+- **Milestone**: 100% of directives passing automated constitutional review.
 
-## Phase 3: Polish & Scale (Sprint 3 — "The Architect")
-**Goal**: Production hardening and cloud readiness.
-- **W3.1**: Performance benchmarking: Audit cycles < 2s for 100-file repos.
-- **W3.2**: Vertex AI Agent Engine integration for distributed audits.
-- **W3.3**: Final documentation and stable v0.2 release.
-- **Deliverable**: OpenAgent v0.2 (Stable).
+## Phase 3: Scaling (The Architect) — 3+ Weeks
+**Goal**: Performance optimization and cloud-native features.
+- **Task 3.1**: Memory optimization for deep AST trees.
+- **Task 3.2**: Integration with Vertex AI Agent Engine for distributed audits.
+- **Task 3.3**: General availability release of v0.2.
+- **Milestone**: Stable release with 0 reported regressions from v0.1.
+
+## Success Criteria
+- **Quality**: No decrease in directive precision or constitutional alignment.
+- **Performance**: Audit cycle latency remains within 10% of v0.1 baseline.
+- **Compatibility**: All v0.1 repositories function without contract modification.
