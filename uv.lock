@@ -1425,6 +1425,7 @@ name = "openagent"
 version = "0.1.0"
 source = { editable = "." }
 dependencies = [
+    { name = "click" },
     { name = "gitpython" },
     { name = "google-adk" },
     { name = "loguru" },
@@ -1438,6 +1439,7 @@ dependencies = [
 
 [package.metadata]
 requires-dist = [
+    { name = "click", specifier = ">=8.1.7" },
     { name = "gitpython", specifier = ">=3.1.46" },
     { name = "google-adk", specifier = ">=1.27.0" },
     { name = "loguru", specifier = ">=0.7.3" },

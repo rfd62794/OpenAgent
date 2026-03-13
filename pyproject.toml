@@ -17,6 +17,7 @@ dependencies = [
     "pytest>=9.0.2",
     "python-dotenv>=1.2.2",
     "requests>=2.32.5",
+    "click>=8.1.7",
     "rich>=14.3.3",
 ]
 
