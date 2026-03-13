@@ -1,10 +1,7 @@
-# OpenAgent v0.2 ADK Migration Status
-
-## Phase 1: Foundation
-
 - [x] Task 1.1: ADK Setup & Project Structure ✅
 - [x] Task 1.5: OpenRouter Adapter for ADK ✅
-- [ ] Task 1.2: AuditorAgent Implementation (NEXT)
+- [x] Task 1.2: AuditorAgent Implementation ✅
+- [ ] Task 1.3: CoderAgent Implementation (NEXT)
 
 ## LLM Configuration
 - **Provider**: OpenRouter (using OpenAI SDK adapter)
