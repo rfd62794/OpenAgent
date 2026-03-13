@@ -208,6 +208,27 @@ Return ONLY valid JSON matching the ElaboratedTask schema.
             for change_data in parsed.get("file_changes", []):
                 file_changes.append(FileChange(**change_data))
                 
+            # Normalize blockers and dependencies (handle dicts from LLM)
+            raw_blockers = parsed.get("blockers", [])
+            blockers = []
+            for b in raw_blockers:
+                if isinstance(b, str):
+                    blockers.append(b)
+                elif isinstance(b, dict):
+                    blockers.append(b.get("description", b.get("title", str(b))))
+                else:
+                    blockers.append(str(b))
+                    
+            raw_deps = parsed.get("dependencies", [])
+            dependencies = []
+            for d in raw_deps:
+                if isinstance(d, str):
+                    dependencies.append(d)
+                elif isinstance(d, dict):
+                    dependencies.append(d.get("description", d.get("task_id", str(d))))
+                else:
+                    dependencies.append(str(d))
+
             # Create elaborated task
             elaborated = ElaboratedTask(
                 task_id=task.task_id,
@@ -219,8 +240,8 @@ Return ONLY valid JSON matching the ElaboratedTask schema.
                 file_changes=file_changes,
                 refined_effort_minutes=parsed.get("refined_effort_minutes", task.effort_estimate.likely_minutes),
                 refined_risk_level=parsed.get("refined_risk_level", "medium"),
-                blockers=parsed.get("blockers", []),
-                dependencies=parsed.get("dependencies", []),
+                blockers=blockers,
+                dependencies=dependencies,
                 execution_order=parsed.get("execution_order", list(range(1, len(steps) + 1))),
                 rollback_steps=[] # Could populate if LLM provides
             )
