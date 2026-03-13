@@ -36,6 +36,20 @@ Format as markdown with clear sections."""
         )
         self.directive_tracker = DirectiveTracker()
     
+    def execute(self, **kwargs) -> Any:
+        """Implementation of abstract execute method."""
+        directive_number = kwargs.get("directive_number")
+        task_title = kwargs.get("task_title")
+        elaborated_task = kwargs.get("elaborated_task")
+        codebase_map = kwargs.get("codebase_map")
+        
+        return self.generate_directive(
+            directive_number=directive_number,
+            task_title=task_title,
+            elaborated_task=elaborated_task,
+            codebase_map=codebase_map
+        )
+    
     def generate_directive(
         self,
         directive_number: int,
