@@ -327,12 +327,60 @@ def show_roadmap(executable_roadmap: str, task_id: Optional[str], detailed: bool
                 if step.get("file_path"):
                     loc = f":{step.get('line_number')}" if step.get('line_number') else ""
                     click.echo(f"       📍 {step['file_path']}{loc}")
-                if step.get("code_to_insert"):
-                    # Only show snippet if detailed and it's small/relevant
-                    code = step['code_to_insert']
-                    if len(code) > 200:
-                        code = code[:200] + "..."
                     click.echo(f"       📝 Code: {code.replace('\n', ' ')}")
+
+
+@cli.command()
+@click.option("--roadmap", "-r", type=click.Path(exists=True), help="Executable roadmap JSON")
+@click.option("--task-id", "-t", required=True, help="Task ID to execute")
+@click.option("--dry-run", is_flag=True, help="Dry run mode")
+@click.option("--no-rollback", is_flag=True, help="Disable autonomous rollback")
+def execute_task(roadmap: str, task_id: str, dry_run: bool, no_rollback: bool):
+    """
+    Execute a specific task from an elaborated roadmap.
+    
+    EXAMPLE:
+        openagent execute-task --roadmap docs/roadmaps/executable.json --task-id task_001
+    """
+    from .agents.executor_agent import ExecutorAgent
+    from .models.code_analysis import ElaboratedTask
+    
+    if not roadmap:
+        click.echo("❌ Please provide a roadmap file path.")
+        return
+        
+    data = json.loads(Path(roadmap).read_text(encoding="utf-8"))
+    
+    # Find the task
+    task_data = next((t for t in data.get("elaborated_tasks", []) if t["task_id"] == task_id), None)
+    if not task_data:
+        click.echo(f"❌ Task {task_id} not found in roadmap.")
+        return
+        
+    task_obj = ElaboratedTask(**task_data)
+    
+    # Get repo path (assume root is 3 levels up from src/cli.py)
+    repo_path = Path(__file__).parent.parent.parent
+    
+    executor = ExecutorAgent()
+    report = executor.execute_elaborated_task(
+        elaborated_task=task_obj,
+        repository_path=str(repo_path),
+        dry_run=dry_run,
+        allow_rollback=not no_rollback
+    )
+    
+    # Display results
+    click.echo(f"\n📊 Execution Report: {report.overall_status.upper()}")
+    click.echo(f"   Steps Succeeded: {report.steps_succeeded}/{report.total_steps}")
+    
+    if report.rolled_back:
+        click.echo(f"   ⚠️  Rolled back: {report.rollback_reason}")
+        
+    if report.overall_status == "success":
+        click.echo("\n✅ Task completed successfully.")
+    else:
+        click.echo("\n❌ Task failed.")
 
 
 @cli.command()
