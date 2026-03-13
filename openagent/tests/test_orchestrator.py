@@ -1,16 +1,22 @@
-"""Tests for the main orchestrator."""
-
 import pytest
+import os
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 from openagent.src.orchestration.orchestrator import MainOrchestrator, get_orchestrator
 from openagent.src.orchestration.agent_factory import AgentFactory
 
 
+@pytest.fixture(autouse=True)
+def mock_env():
+    """Mock environment variables."""
+    with patch.dict(os.environ, {"OPENROUTER_API_KEY": "test_key"}):
+        yield
+
+
 @pytest.fixture
 def mock_agents():
     """Mock agents for testing components without LLM calls."""
-    with patch("openagent.src.orchestration.agent_factory.get_agents") as mock_get:
+    with patch("openagent.src.orchestration.orchestrator.get_agents") as mock_get:
         mock_auditor = MagicMock()
         mock_coder = MagicMock()
         mock_self_auditor = MagicMock()
