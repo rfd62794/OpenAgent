@@ -4,6 +4,7 @@ TaskElaboratorAgent: Converts abstract tasks into concrete, file-aware steps.
 Takes a Task and CodebaseMap, outputs ElaboratedTask with file:line references.
 """
 
+import re
 import json
 from datetime import datetime
 from typing import Optional, Dict, Any
@@ -195,7 +196,13 @@ Return ONLY valid JSON matching the ElaboratedTask schema.
             # Parse steps
             steps = []
             for step_data in parsed.get("steps", []):
-                # Ensure validation_method is valid for model
+                # Ensure all required fields are present with defaults if missing
+                if "estimated_minutes" not in step_data:
+                    step_data["estimated_minutes"] = 15
+                if "validation_method" not in step_data:
+                    step_data["validation_method"] = "ast_check"
+                if "description" not in step_data:
+                    step_data["description"] = step_data.get("title", "")
                 steps.append(Step(**step_data))
             
             # Parse code snippets
@@ -249,6 +256,18 @@ Return ONLY valid JSON matching the ElaboratedTask schema.
             return elaborated
         
         except Exception as e:
+            # Try to fix common JSON errors before giving up
+            try:
+                # Remove trailing commas in objects and arrays
+                cleaned_json = re.sub(r',\s*([\]}])', r'\1', json_str)
+                # Handle unescaped newlines in strings (rare but happens)
+                # This is risky, only do it if the first load fails
+                parsed = json.loads(cleaned_json)
+                # Re-run the parsing logic if cleaning worked
+                return self._parse_json_dict(parsed, task)
+            except Exception:
+                pass
+
             # Fallback for parsing errors
             print(f"Error parsing elaborated task: {e}")
             return ElaboratedTask(
@@ -261,3 +280,65 @@ Return ONLY valid JSON matching the ElaboratedTask schema.
                 blockers=[f"Failed to parse LLM response: {str(e)}"],
                 execution_order=[]
             )
+
+    def _parse_json_dict(self, parsed: Dict[str, Any], task: Task) -> ElaboratedTask:
+        """Helper to create ElaboratedTask from a successfully parsed dictionary."""
+        # Parse steps
+        steps = []
+        for step_data in parsed.get("steps", []):
+            if "estimated_minutes" not in step_data:
+                step_data["estimated_minutes"] = 15
+            if "validation_method" not in step_data:
+                step_data["validation_method"] = "ast_check"
+            if "description" not in step_data:
+                step_data["description"] = step_data.get("title", "")
+            steps.append(Step(**step_data))
+        
+        # Parse code snippets
+        code_snippets = []
+        for snippet_data in parsed.get("code_snippets", []):
+            code_snippets.append(CodeSnippet(**snippet_data))
+        
+        # Parse file changes
+        file_changes = []
+        for change_data in parsed.get("file_changes", []):
+            file_changes.append(FileChange(**change_data))
+            
+        # Normalize blockers and dependencies (handle dicts from LLM)
+        raw_blockers = parsed.get("blockers", [])
+        blockers = []
+        for b in raw_blockers:
+            if isinstance(b, str):
+                blockers.append(b)
+            elif isinstance(b, dict):
+                blockers.append(b.get("description", b.get("title", str(b))))
+            else:
+                blockers.append(str(b))
+                
+        raw_deps = parsed.get("dependencies", [])
+        dependencies = []
+        for d in raw_deps:
+            if isinstance(d, str):
+                dependencies.append(d)
+            elif isinstance(d, dict):
+                dependencies.append(d.get("description", d.get("task_id", str(d))))
+            else:
+                dependencies.append(str(d))
+
+        # Create elaborated task
+        elaborated = ElaboratedTask(
+            task_id=task.task_id,
+            title=task.title,
+            original_task=task.model_dump(),
+            steps=steps,
+            code_snippets=code_snippets,
+            required_imports=parsed.get("required_imports", []),
+            file_changes=file_changes,
+            refined_effort_minutes=parsed.get("refined_effort_minutes", task.effort_estimate.likely_minutes),
+            refined_risk_level=parsed.get("refined_risk_level", "medium"),
+            blockers=blockers,
+            dependencies=dependencies,
+            execution_order=parsed.get("execution_order", list(range(1, len(steps) + 1))),
+            rollback_steps=[]
+        )
+        return elaborated
