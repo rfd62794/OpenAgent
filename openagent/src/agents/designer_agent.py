@@ -121,19 +121,25 @@ The Roadmap should address the top recommendations through a structured multi-ph
 """
         
         try:
-            response = self._generate(input_prompt)
+            # Increase max_tokens for large hierarchical roadmaps
+            response = self._generate(input_prompt, max_tokens=4096)
             content = response.get("text", "")
             
             # Extract JSON from potential code blocks
+            json_str = content
             if "```json" in content:
-                content = content.split("```json")[-1].split("```")[0].strip()
+                json_str = content.split("```json")[-1].split("```")[0].strip()
             elif "```" in content:
-                content = content.split("```")[-1].split("```")[0].strip()
+                # Find the largest JSON-looking block
+                json_str = content.split("```")[-1].split("```")[0].strip()
             
-            roadmap_data = json.loads(content)
+            # Final sanity check for JSON start/end
+            start_idx = json_str.find("{")
+            end_idx = json_str.rfind("}")
+            if start_idx != -1 and end_idx != -1:
+                json_str = json_str[start_idx:end_idx + 1]
             
-            # Validate with Pydantic (this will throw if invalid)
-            # roadmap = Roadmap.model_validate(roadmap_data)
+            roadmap_data = json.loads(json_str)
             
             return {
                 "success": True,
