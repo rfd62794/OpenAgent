@@ -54,7 +54,10 @@ KEY CONSTRAINTS:
 2. FIELD NAMES: Use "title", not "name". Use "roadmap_id", not "id".
 3. STATUS VALUES: Use "planned", "pending", "in_progress", etc.
 4. ATOMIC TASKS: Tasks must be 30min-4hrs.
-5. COMPLETE JSON: Output ONLY the JSON object. No preamble or postscript.
+5. ALLOWED ENUMS (STRICT):
+   - ValidationMethod: ["code_review", "test_suite", "integration_test", "manual_verification"]
+   - TaskType: ["code", "test", "design", "docs", "refactor", "review"]
+6. COMPLETE JSON: Output ONLY the JSON object. No preamble or postscript.
 """
     
     def __init__(
@@ -173,6 +176,9 @@ The Roadmap should address the top recommendations through a structured multi-ph
             
             roadmap_data = json.loads(json_str)
             
+            # Normalize enums to avoid Pydantic validation errors
+            roadmap_data = self._normalize_roadmap(roadmap_data)
+            
             return {
                 "success": True,
                 "roadmap_data": roadmap_data,
@@ -185,3 +191,44 @@ The Roadmap should address the top recommendations through a structured multi-ph
                 "error": f"Failed to generate/parse roadmap: {str(e)}",
                 "raw_response": content if 'content' in locals() else None
             }
+
+    def _normalize_roadmap(self, data: Dict[str, Any]) -> Dict[str, Any]:
+        """Normalize common enum hallucinations in roadmap data"""
+        
+        # 1. Normalize Milestone.validation_method
+        valid_methods = ["code_review", "test_suite", "integration_test", "manual_verification"]
+        method_map = {
+            "design_review": "code_review",
+            "peer_review": "code_review",
+            "coverage_report": "test_suite",
+            "unit_test": "test_suite",
+            "smoke_test": "test_suite",
+            "verification": "manual_verification",
+            "demo": "manual_verification"
+        }
+        
+        if "milestones" in data:
+            for ms in data["milestones"]:
+                method = ms.get("validation_method", "").lower()
+                if method not in valid_methods:
+                    # Try mapping
+                    ms["validation_method"] = method_map.get(method, "test_suite")
+        
+        # 2. Normalize Task.task_type
+        valid_types = ["code", "test", "design", "docs", "refactor", "review"]
+        type_map = {
+            "config": "code",
+            "setup": "code",
+            "bugfix": "code",
+            "chore": "refactor",
+            "documentation": "docs",
+            "analysis": "design"
+        }
+        
+        if "tasks" in data:
+            for task in data["tasks"]:
+                t_type = task.get("task_type", "").lower()
+                if t_type not in valid_types:
+                    task["task_type"] = type_map.get(t_type, "code")
+        
+        return data
