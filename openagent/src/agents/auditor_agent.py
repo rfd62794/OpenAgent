@@ -10,14 +10,14 @@ from datetime import datetime
 from typing import Optional, Any
 from pathlib import Path
 
-from openagent.src.agents.base_agent import BaseAgent
-from openagent.src.models.assessment_result import (
+from .base_agent import BaseAgent
+from ..models.assessment_result import (
     AssessmentResult,
     SpecDriftFinding,
     ConstitutionalViolation,
     create_assessment_result,
 )
-from openagent.src.orchestration.openrouter_llm import OpenRouterLLMAdapter
+from ..orchestration.openrouter_llm import OpenRouterLLMAdapter
 
 
 class AuditorAgent(BaseAgent):
@@ -199,7 +199,7 @@ Return a JSON object matching this schema:
             # Create AssessmentResult
             assessment_id = f"assess_{datetime.utcnow().strftime('%Y%m%d_%H%M%S')}"
             
-            from openagent.src.models.assessment_result import SpecDriftFinding
+            from ..models.assessment_result import SpecDriftFinding
             
             result = AssessmentResult(
                 assessment_id=assessment_id,

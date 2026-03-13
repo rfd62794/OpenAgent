@@ -6,7 +6,7 @@ All OpenAgent agents (Auditor, Coder, SelfAuditor) inherit from this.
 
 from abc import ABC, abstractmethod
 from typing import Any, Optional, List
-from openagent.src.orchestration.openrouter_llm import OpenRouterLLMAdapter
+from ..orchestration.openrouter_llm import OpenRouterLLMAdapter
 
 
 class BaseAgent(ABC):
