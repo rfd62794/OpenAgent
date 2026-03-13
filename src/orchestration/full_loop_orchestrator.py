@@ -112,7 +112,7 @@ class FullLoopOrchestrator:
             
             # For now, use SelfAuditResult to inform design
             # (In production, would use dedicated DesignerAgent)
-            roadmap = self._design_from_audit(assessment)
+            roadmap = self._design_from_audit(assessment, repository_path)
             cycle_result.plan_result = roadmap.dict()
             
             self.logger.save_artifact(f"roadmap_{cycle_number}", roadmap.dict(), cycle_number)
@@ -280,14 +280,26 @@ class FullLoopOrchestrator:
         
         return cycle_result
     
-    def _design_from_audit(self, assessment) -> Roadmap:
+    def _design_from_audit(self, assessment, repository_path: str) -> Roadmap:
         """
         Create a roadmap from audit assessment.
         
-        Simplified version until DesignerAgent is fully integrated.
+        Uses DesignerAgent with file awareness.
         """
+        if self.designer:
+            # Load inventory for file awareness
+            self.designer.load_file_inventory(repository_path)
+            
+            # Try to generate roadmap using DesignerAgent
+            res = self.designer.generate_roadmap(assessment)
+            
+            if res.get("success"):
+                return Roadmap(**res["roadmap_data"])
+            else:
+                self._log(f"  ⚠️  DesignerAgent failed: {res.get('error')}", level="detail")
+                self._log("  Falling back to static roadmap generation", level="detail")
         
-        # For now, create a simple roadmap with one goal and one task
+        # Fallback static roadmap (optimized logic)
         top_feature = assessment.v03_recommended_features[0] if assessment.v03_recommended_features else "Generic Improvement"
         
         roadmap_data = {
