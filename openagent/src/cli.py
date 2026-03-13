@@ -126,6 +126,58 @@ def full_workflow(repository_path: str, verbose: bool, output: Optional[str]):
 
 
 @cli.command()
+@click.option("--verbose", "-v", is_flag=True, help="Verbose output")
+@click.option("--cycles", "-c", type=int, default=1, help="Number of evolution cycles")
+@click.option("--dry-run", is_flag=True, help="Don't apply code changes")
+def evolve(verbose: bool, cycles: int, dry_run: bool):
+    """
+    Execute autonomous evolution cycles.
+    
+    OpenAgent will analyze itself and autonomously plan improvements.
+    
+    EXAMPLE:
+        openagent evolve --cycles 3
+    """
+    from .orchestration.evolution_orchestrator import EvolutionOrchestrator
+    
+    click.echo(f"\n🚀 Starting autonomous evolution ({cycles} cycles)...")
+    if dry_run:
+        click.echo("   [DRY RUN MODE - no changes will be applied]")
+    
+    orchestrator = EvolutionOrchestrator()
+    # Correct path for OpenAgent root from within openagent/src/cli.py
+    openagent_root = str(Path(__file__).parent.parent.parent)
+    
+    result = orchestrator.evolve_one_cycle(openagent_root, max_cycles=cycles, dry_run=dry_run)
+    
+    click.echo(f"\n📊 Evolution Summary")
+    click.echo(f"   Cycles executed: {len(result['cycles'])}")
+    
+    for cycle in result['cycles']:
+        click.echo(f"\n   Cycle {cycle['cycle']}:")
+        click.echo(f"      Recommendation: {cycle['recommendation']}")
+        click.echo(f"      Health: {cycle['before_health']} → {cycle['after_health']}")
+
+
+@cli.command(name="evolve-continuous")
+@click.option("--verbose", "-v", is_flag=True, help="Verbose output")
+@click.option("--interval", type=int, default=3600, help="Interval in seconds")
+def evolve_continuous(verbose: bool, interval: int):
+    """
+    Run continuous autonomous evolution.
+    
+    OpenAgent will continuously improve itself indefinitely.
+    """
+    from .orchestration.evolution_orchestrator import EvolutionOrchestrator
+    
+    orchestrator = EvolutionOrchestrator()
+    openagent_root = str(Path(__file__).parent.parent.parent)
+    
+    click.echo(f"\n🔄 Entering continuous evolution mode (interval: {interval}s)...")
+    orchestrator.continuous_evolution(openagent_root, interval_seconds=interval)
+
+
+@cli.command()
 def status():
     """
     Show OpenAgent status and configuration.

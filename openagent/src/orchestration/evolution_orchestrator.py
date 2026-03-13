@@ -26,11 +26,12 @@ class EvolutionOrchestrator:
     5. Loop: Repeat with next improvement
     """
     
-    def __init__(self, adk_config_path: str = "openagent/adk.json"):
+    def __init__(self):
         """Initialize the evolution orchestrator."""
-        self.factory = AgentFactory(adk_config_path)
-        self.self_auditor = self.factory.get_agent("self_auditor")
-        self.coder = self.factory.get_agent("coder")
+        from openagent.src.orchestration.agent_factory import get_agents
+        self.agents = get_agents()
+        self.self_auditor = self.agents["self_auditor"]
+        self.coder = self.agents["coder"]
         
         # Initialize new agents
         # Note: In a full ADK implementation, these might also be in adk.json
