@@ -11,6 +11,8 @@ from ..agents.auditor_agent import AuditorAgent
 from ..agents.coder_agent import CoderAgent
 from ..agents.self_auditor_agent import SelfAuditorAgent
 from ..agents.designer_agent import DesignerAgent
+from ..agents.elaborator_agent import TaskElaboratorAgent
+from ..agents.verification_agent import VerificationAgent
 
 # Import tool functions (standard Python functions, not decorated)
 from ..tools.repo_scanner_tool import (
@@ -113,6 +115,44 @@ class AgentFactory:
         return designer
 
     @staticmethod
+    def create_elaborator_agent() -> TaskElaboratorAgent:
+        """
+        Create TaskElaboratorAgent with all necessary tools.
+        
+        Returns:
+            Configured TaskElaboratorAgent
+        """
+        elaborator = TaskElaboratorAgent()
+        
+        # Register tools
+        elaborator.register_tools([
+            scan_repository,
+            read_document,
+            parse_spec_md,
+        ])
+        
+        return elaborator
+
+    @staticmethod
+    def create_verification_agent() -> VerificationAgent:
+        """
+        Create VerificationAgent with all necessary tools.
+        
+        Returns:
+            Configured VerificationAgent
+        """
+        verifier = VerificationAgent()
+        
+        # Register tools
+        verifier.register_tools([
+            scan_repository,
+            read_document,
+            parse_spec_md,
+        ])
+        
+        return verifier
+
+    @staticmethod
     def create_all_agents() -> Dict[str, Any]:
         """
         Create and return all agents.
@@ -125,6 +165,8 @@ class AgentFactory:
             "coder": AgentFactory.create_coder_agent(),
             "self_auditor": AgentFactory.create_self_auditor_agent(),
             "designer": AgentFactory.create_designer_agent(),
+            "elaborator": AgentFactory.create_elaborator_agent(),
+            "verifier": AgentFactory.create_verification_agent(),
         }
 
 
