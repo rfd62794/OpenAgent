@@ -8,12 +8,15 @@ Uses relative imports to maintain package integrity.
 import sys
 import json
 from pathlib import Path
-from typing import Optional
+from datetime import datetime
+from typing import Optional, List, Dict, Any
 
 import click
 from dotenv import load_dotenv, find_dotenv
 
 from .orchestration.orchestrator import get_orchestrator
+from .orchestration.agent_factory import get_agents
+from .analysis.repo_inventory import RepositoryInventory
 
 
 @click.group()
