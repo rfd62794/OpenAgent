@@ -7,7 +7,7 @@ Enables code-aware task decomposition with file:line references.
 from enum import Enum
 from typing import Dict, List, Optional, Tuple, Any
 from pydantic import BaseModel, Field
-from datetime import datetime
+from datetime import datetime, timezone
 
 
 # ============================================================================
@@ -151,7 +151,7 @@ class CodebaseMap(BaseModel):
     """Complete map of a Python codebase"""
     repository_path: str
     python_version: str = "3.12"
-    generated_at: datetime = Field(default_factory=datetime.utcnow)
+    generated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
     
     # Structure
     files: Dict[str, FileInfo] = Field(default_factory=dict)
@@ -285,7 +285,7 @@ class ExecutableRoadmap(BaseModel):
     roadmap: dict  # Serialized Roadmap
     codebase_map: CodebaseMap
     elaborated_tasks: List[ElaboratedTask] = Field(default_factory=list)
-    generated_at: datetime = Field(default_factory=datetime.utcnow)
+    generated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
     
     # Execution guide
     execution_order: List[str] = Field(default_factory=list)

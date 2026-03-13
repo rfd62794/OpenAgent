@@ -1,13 +1,15 @@
-"""Tests for granular planning layer"""
-
 import pytest
 from pathlib import Path
+from dotenv import load_dotenv
 from openagent.src.analysis.project_analyzer import PythonProjectAnalyzer
 from openagent.src.agents.elaborator_agent import TaskElaboratorAgent
 from openagent.src.orchestration.granular_orchestrator import GranularPlanningOrchestrator
 from openagent.src.models.planning.task import Task
 from openagent.src.models.planning.roadmap import Roadmap
 from openagent.src.models.code_analysis import CodebaseMap
+
+# Load environment variables for OpenRouter API Key
+load_dotenv()
 
 
 def test_python_project_analyzer_initialization():
