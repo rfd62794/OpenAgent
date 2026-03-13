@@ -112,9 +112,14 @@ class FullLoopOrchestrator:
             self._log(f"\n[Phase 2/5] Strategic Planning")
             self.logger.phase_start("Planning", cycle_number)
             
+            # Read feedback from last directive
+            feedback = self.read_directive_feedback()
+            if feedback and "No directives executed" not in feedback:
+                self._log("Found feedback from previous cycle", level="detail")
+
             # For now, use SelfAuditResult to inform design
             # (In production, would use dedicated DesignerAgent)
-            roadmap = self._design_from_audit(assessment, repository_path)
+            roadmap = self._design_from_audit(assessment, repository_path, feedback=feedback)
             cycle_result.plan_result = roadmap.dict()
             
             self.logger.save_artifact(f"roadmap_{cycle_number}", roadmap.dict(), cycle_number)
@@ -280,20 +285,44 @@ class FullLoopOrchestrator:
             self.logger.step(f"cycle_{cycle_number}", f"Duration: {cycle_result.duration_seconds:.1f}s")
             self._log(f"\nCycle duration: {cycle_result.duration_seconds:.1f}s", level="detail")
         
+        # After elaboration, generate directive for manual review/records
+        if elaborated_tasks and self.directive_generator:
+            task_to_execute = elaborated_tasks[0]
+            directive = self.directive_generator.generate_directive(
+                directive_number=cycle_number,
+                task_title=task_to_execute.title,
+                elaborated_task=task_to_execute.dict(),
+                codebase_map=codebase_map,
+            )
+            
+            if self.verbose:
+                print(f"   📄 Directive generated: logs/directives/directive_{cycle_number}.md")
+
         return cycle_result
+
+    def read_directive_feedback(self) -> str:
+        """Read feedback from directive executions"""
+        from src.analysis.directive_tracker import DirectiveTracker
+        tracker = DirectiveTracker()
+        return tracker.generate_feedback_report()
     
-    def _design_from_audit(self, assessment, repository_path: str) -> Roadmap:
+    def _design_from_audit(self, assessment, repository_path: str, feedback: Optional[str] = None) -> Roadmap:
         """
         Create a roadmap from audit assessment.
         
-        Uses DesignerAgent with file awareness.
+        Uses DesignerAgent with file awareness and feedback.
         """
         if self.designer:
             # Load inventory for file awareness
             self.designer.load_file_inventory(repository_path)
             
+            # Constraints can include feedback
+            constraints = {}
+            if feedback:
+                constraints["previous_cycle_feedback"] = feedback
+
             # Try to generate roadmap using DesignerAgent
-            res = self.designer.generate_roadmap(assessment)
+            res = self.designer.generate_roadmap(assessment, constraints=constraints)
             
             if res.get("success"):
                 return Roadmap(**res["roadmap_data"])
