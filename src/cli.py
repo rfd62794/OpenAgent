@@ -479,5 +479,39 @@ def main():
     cli()
 
 
+@cli.command()
+@click.option("--package", "-p", default="openagent", help="Package name to upgrade")
+@click.option("--check-only", is_flag=True, help="Only check for updates")
+def upgrade(package: str, check_only: bool):
+    """
+    Check for and apply self-upgrades via PyPI.
+    """
+    from .upgrade import UpgradeManager
+    
+    # Get current version from version option
+    current_version = "0.2.2"
+    manager = UpgradeManager(current_version=current_version, package_name=package)
+    
+    if check_only:
+        click.echo(f"🔍 Checking for updates for {package}...")
+        latest = manager.check_for_updates()
+        if latest:
+            click.echo(f"✨ Update available! Current: {current_version}, Latest: {latest}")
+        else:
+            click.echo("✅ You are already on the latest version.")
+        return
+
+    click.echo(f"🚀 Running self-upgrade for {package}...")
+    res = manager.run_upgrade()
+    
+    if res["upgrade_available"]:
+        if res["upgrade_successful"]:
+            click.echo(f"✅ Successfully upgraded to {res['latest_version']}.")
+        else:
+            click.echo(f"❌ Upgrade to {res['latest_version']} failed.")
+    else:
+        click.echo("✅ No updates available.")
+
+
 if __name__ == "__main__":
-    main()
+    cli()
