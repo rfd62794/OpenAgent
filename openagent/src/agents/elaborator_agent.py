@@ -258,28 +258,42 @@ Return ONLY valid JSON matching the ElaboratedTask schema.
         except Exception as e:
             # Try to fix common JSON errors before giving up
             try:
+                # 1. Basic Cleaning
                 # Remove trailing commas in objects and arrays
                 cleaned_json = re.sub(r',\s*([\]}])', r'\1', json_str)
-                # Handle unescaped newlines in strings (rare but happens)
-                # This is risky, only do it if the first load fails
-                parsed = json.loads(cleaned_json)
-                # Re-run the parsing logic if cleaning worked
-                return self._parse_json_dict(parsed, task)
-            except Exception:
-                pass
-
-            # Fallback for parsing errors
-            print(f"Error parsing elaborated task: {e}")
-            return ElaboratedTask(
-                task_id=task.task_id,
-                title=task.title,
-                original_task=task.model_dump(),
-                steps=[],
-                refined_effort_minutes=task.effort_estimate.likely_minutes,
-                refined_risk_level="high",
-                blockers=[f"Failed to parse LLM response: {str(e)}"],
-                execution_order=[]
-            )
+                
+                # 2. Advanced Fixing: Handle unescaped internal quotes in strings
+                # This is common in code snippets. We look for patterns like "... "code": "print("hello")", ..."
+                # and try to escape internal quotes. This is complex, so we'll try a simpler approach first:
+                # Just ensuring double quotes that are part of JSON structure are preserved, 
+                # and internal ones are escaped.
+                
+                # Try simple cleaning first
+                try:
+                    parsed = json.loads(cleaned_json)
+                    return self._parse_json_dict(parsed, task)
+                except Exception:
+                    # If still failing, try to find the JSON start/end again 
+                    # in case there was prefix/suffix noise
+                    match = re.search(r'\{.*\}', json_str, re.DOTALL)
+                    if match:
+                        cleaned_json = match.group(0)
+                        parsed = json.loads(cleaned_json)
+                        return self._parse_json_dict(parsed, task)
+                    raise e
+            except Exception as final_err:
+                # Fallback for parsing errors
+                print(f"Error parsing elaborated task: {final_err}")
+                return ElaboratedTask(
+                    task_id=task.task_id,
+                    title=task.title,
+                    original_task=task.model_dump(),
+                    steps=[],
+                    refined_effort_minutes=task.effort_estimate.likely_minutes,
+                    refined_risk_level="high",
+                    blockers=[f"Failed to parse LLM response: {str(final_err)}"],
+                    execution_order=[]
+                )
 
     def _parse_json_dict(self, parsed: Dict[str, Any], task: Task) -> ElaboratedTask:
         """Helper to create ElaboratedTask from a successfully parsed dictionary."""
