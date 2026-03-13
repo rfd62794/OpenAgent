@@ -70,6 +70,18 @@ KEY CONSTRAINTS:
             llm_adapter=llm_adapter,
             model=model,
         )
+        self.file_inventory = None
+
+    def load_file_inventory(self, repo_path: str):
+        """Load current file structure from the repository"""
+        try:
+            from src.analysis.repo_inventory import RepositoryInventory
+            analyzer = RepositoryInventory(repo_path)
+            self.file_inventory = analyzer.analyze_full()
+            return True
+        except Exception as e:
+            print(f"  ⚠️  Failed to load file inventory: {e}")
+            return False
     
     def execute(self, **kwargs) -> Any:
         """
@@ -122,10 +134,17 @@ KEY CONSTRAINTS:
 
         print(f"\n🎨 DesignerAgent: Generating roadmap for {plan_id}...")
         
+        # Add file inventory context if available
+        inventory_context = ""
+        if self.file_inventory:
+            structure = self.file_inventory.get("structure", {}).get("by_directory", {})
+            inventory_context = f"\nCURRENT REPOSITORY STRUCTURE:\n{json.dumps(structure, indent=2)}\n"
+            inventory_context += "\nCONSTRAINTS:\n1. Only plan modifications to files that EXIST in the structure above.\n2. If a new capability is needed, use 'create_file' in a valid directory.\n3. Reference existing entry points (e.g., src/cli.py, src/main.py).\n"
+
         input_prompt = f"""
 Audit Result Summary:
 {findings_summary}
-
+{inventory_context}
 Constraints:
 {json.dumps(constraints or {}, indent=2)}
 
