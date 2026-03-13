@@ -262,7 +262,17 @@ Output status in JSON format."""
     def _do_create_file(self, step: Step, repo_path: Path) -> str:
         file_path = repo_path / step.file_path
         if file_path.exists():
-            raise Exception(f"File already exists: {step.file_path}")
+            # IDEMPOTENCY: Check if content matches or if it's just an empty creation
+            existing_content = file_path.read_text(encoding="utf-8")
+            target_content = step.code_to_insert or ""
+            if existing_content == target_content:
+                return f"File {step.file_path} already exists with identical content (idempotent success)"
+            else:
+                # If content is different, we could overwrite, but for safety with 'create_file'
+                # we usually want to be careful. However, to fulfill the 'idempotent' request:
+                file_path.write_text(target_content, encoding="utf-8")
+                return f"Updated existing file {step.file_path} (idempotent overwrite)"
+                
         file_path.parent.mkdir(parents=True, exist_ok=True)
         file_path.write_text(step.code_to_insert or "", encoding="utf-8")
         return f"Created {step.file_path}"
