@@ -13,6 +13,7 @@ from ..agents.self_auditor_agent import SelfAuditorAgent
 from ..agents.designer_agent import DesignerAgent
 from ..agents.elaborator_agent import TaskElaboratorAgent
 from ..agents.verification_agent import VerificationAgent
+from ..agents.directive_generator_agent import DirectiveGeneratorAgent
 
 # Import tool functions (standard Python functions, not decorated)
 from ..tools.repo_scanner_tool import (
@@ -153,6 +154,24 @@ class AgentFactory:
         return verifier
 
     @staticmethod
+    def create_directive_generator_agent() -> DirectiveGeneratorAgent:
+        """
+        Create DirectiveGeneratorAgent with all necessary tools.
+        
+        Returns:
+            Configured DirectiveGeneratorAgent
+        """
+        generator = DirectiveGeneratorAgent()
+        
+        # Register tools
+        generator.register_tools([
+            scan_repository,
+            read_document,
+        ])
+        
+        return generator
+
+    @staticmethod
     def create_all_agents() -> Dict[str, Any]:
         """
         Create and return all agents.
@@ -167,6 +186,7 @@ class AgentFactory:
             "designer": AgentFactory.create_designer_agent(),
             "elaborator": AgentFactory.create_elaborator_agent(),
             "verifier": AgentFactory.create_verification_agent(),
+            "directive_generator": AgentFactory.create_directive_generator_agent(),
         }
 
 

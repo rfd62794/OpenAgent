@@ -462,7 +462,26 @@ Break this task into 4-8 atomic implementation steps (skeletons).
         file_context = ""
         if skeleton.file_path and skeleton.file_path in codebase_map.files:
             info = codebase_map.files[skeleton.file_path]
-            file_context = f"Target File: {skeleton.file_path}\nClasses: {[c.name for c in info.classes]}\nFunctions: {[f.name for f in info.functions]}"
+            # Get full file content from repository if possible
+            # (Note: codebase_map might already have it, but repository_path is needed)
+            # For now, use info content if available or include a placeholder for standard files
+            file_content = ""
+            try:
+                # Assuming current working directory is repo root as per orchestrator pattern
+                p = Path(skeleton.file_path)
+                if p.exists():
+                    file_content = p.read_text(encoding="utf-8")
+            except Exception:
+                pass
+                
+            file_context = f"Target File: {skeleton.file_path}\n"
+            file_context += f"Classes: {[c.name for c in info.classes]}\n"
+            file_context += f"Functions: {[f.name for f in info.functions]}\n"
+            
+            if file_content:
+                # Only include for modify_code to save tokens on create_file
+                if skeleton.action_type == "modify_code":
+                    file_context += f"\nFILE CONTENT:\n---\n{file_content}\n---\n"
 
         prompt = f"""
 GLOBAL TASK CONTEXT:

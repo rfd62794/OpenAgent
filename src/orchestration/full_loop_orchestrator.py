@@ -21,7 +21,7 @@ from src.models.evolution_cycle import CycleResult, EvolutionSummary
 from src.models.planning.roadmap import Roadmap
 from src.models.code_analysis import Step, ElaboratedTask
 from src.utils.logger import get_logger
-from src.agents.directive_generator_agent import DirectiveGeneratorAgent
+# DirectiveGeneratorAgent is now managed by AgentFactory
 
 
 class FullLoopOrchestrator:
@@ -44,7 +44,7 @@ class FullLoopOrchestrator:
         self.verifier = VerificationAgent()
         self.granular_orchestrator = GranularPlanningOrchestrator()
         self.analyzer = PythonProjectAnalyzer
-        self.directive_generator = DirectiveGeneratorAgent()
+        self.directive_generator = self.agents.get("directive_generator")
     
     def _log(self, message: str, level: str = "info"):
         """Log a message if verbose"""
