@@ -30,8 +30,8 @@ class RepositoryInventory:
         expected_dirs = self._get_expected_directories()
         expected_files = self._get_expected_files()
         
-        actual_dir_set = set(str(d.relative_to(self.repo_path)) for d in all_dirs)
-        actual_file_set = set(str(f.relative_to(self.repo_path)) for f in all_files)
+        actual_dir_set = set(d.relative_to(self.repo_path).as_posix() for d in all_dirs)
+        actual_file_set = set(f.relative_to(self.repo_path).as_posix() for f in all_files)
         
         missing_dirs = [d for d in expected_dirs if d not in actual_dir_set]
         missing_files = [f for f in expected_files if f not in actual_file_set]
@@ -106,7 +106,7 @@ class RepositoryInventory:
         """Organize files by parent directory"""
         by_dir = defaultdict(list)
         for f in files:
-            dir_path = str(f.parent.relative_to(self.repo_path))
+            dir_path = f.parent.relative_to(self.repo_path).as_posix()
             by_dir[dir_path].append(f.name)
         return dict(sorted(by_dir.items()))
     
@@ -218,7 +218,7 @@ class RepositoryInventory:
         by_name = defaultdict(list)
         
         for f in all_files:
-            by_name[f.name].append(str(f.relative_to(self.repo_path)))
+            by_name[f.name].append(f.relative_to(self.repo_path).as_posix())
         
         duplicates = {name: paths for name, paths in by_name.items() if len(paths) > 1}
         return dict(sorted(duplicates.items()))

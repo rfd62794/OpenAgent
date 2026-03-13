@@ -203,7 +203,7 @@ def evolve_debug(cycles: int, logs: str, verbose: bool):
     from .orchestration.full_loop_orchestrator import FullLoopOrchestrator
     
     orchestrator = FullLoopOrchestrator(verbose=True, logs_dir=logs)
-    openagent_root = str(Path(__file__).parent.parent.parent)
+    openagent_root = str(Path(__file__).parent.parent)
     
     summary = orchestrator.evolve_autonomous(
         repository_path=openagent_root,
@@ -228,7 +228,7 @@ def plan(verbose: bool, output: Optional[str], self_audit: bool):
     
     orchestrator = EvolutionOrchestrator()
     # Correct path for OpenAgent root
-    openagent_root = str(Path(__file__).parent.parent.parent)
+    openagent_root = str(Path(__file__).parent.parent)
     
     result = orchestrator.plan_evolution(openagent_root)
     
@@ -420,6 +420,35 @@ def execute_task(roadmap: str, task_id: str, dry_run: bool, no_rollback: bool):
         click.echo("\n✅ Task completed successfully.")
     else:
         click.echo("\n❌ Task failed.")
+
+
+@cli.command()
+@click.option("--output", "-o", type=click.Path(), default="logs/repo_inventory.json", help="Output file")
+@click.option("--fix", is_flag=True, help="Show fix commands")
+def inventory(output: str, fix: bool):
+    """
+    Analyze repository structure and identify issues.
+    
+    EXAMPLE:
+        openagent inventory
+        openagent inventory --output my_inventory.json
+        openagent inventory --fix
+    """
+    repo_path = Path(__file__).parent.parent
+    
+    analyzer = RepositoryInventory(str(repo_path))
+    inventory_data = analyzer.analyze_full()
+    analyzer.print_summary()
+    
+    output_path = analyzer.save_inventory(output)
+    click.echo(f"\n✅ Full inventory: {output_path}")
+    
+    if fix:
+        fixes = inventory_data.get("fixes_needed", [])
+        if fixes:
+            click.echo(f"\n🔧 To fix structure, run:")
+            for cmd in fixes:
+                click.echo(f"   {cmd}")
 
 
 @cli.command()
