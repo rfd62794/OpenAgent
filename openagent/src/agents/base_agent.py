@@ -62,6 +62,7 @@ class BaseAgent(ABC):
     def _generate(
         self,
         prompt: str,
+        system_prompt: Optional[str] = None,
         tools: Optional[List[dict]] = None,
         temperature: float = 0.7,
         max_tokens: int = 2048,
@@ -71,6 +72,7 @@ class BaseAgent(ABC):
         
         Args:
             prompt: User prompt
+            system_prompt: Optional system prompt override
             tools: List of tool definitions
             temperature: Model temperature
             max_tokens: Max tokens in response
@@ -80,7 +82,7 @@ class BaseAgent(ABC):
         """
         return self.llm.generate(
             prompt=prompt,
-            system_prompt=self.system_prompt,
+            system_prompt=system_prompt if system_prompt is not None else self.system_prompt,
             tools=tools,
             temperature=temperature,
             max_tokens=max_tokens,
