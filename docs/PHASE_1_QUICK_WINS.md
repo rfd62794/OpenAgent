@@ -20,5 +20,6 @@
 A fully functional `adk run` command that:
 1. Audits a repo using a spec-aware ADK `AuditorAgent`.
 2. Proposes a directive via an ADK `CoderAgent`.
-3. Verifies context against `AGENT_CONTRACT.md`.
+3. Self-corrects: The `SelfAuditorAgent` verifies the framework's own `current.md` is updated correctly.
+4. Verifies context against `AGENT_CONTRACT.md`.
 4. Updates `current.md` via standardized tool calling.

@@ -6,7 +6,8 @@
 - **Task 1.2**: Refactor `assessor.py` into a specialized ADK `AuditorAgent`.
 - **Task 1.3**: Refactor `writer.py` into a specialized ADK `CoderAgent`.
 - **Task 1.4**: Re-implement `cli.py` flow using `adk.Orchestrator`.
-- **Milestone**: Successful `openagent audit` run using the new ADK core.
+- **Task 1.5**: Implement `SelfAuditorAgent` for recursive self-governance.
+- **Milestone**: Successful `openagent audit` run using the new ADK core and self-audit confirmation.
 
 ## Phase 2: Enhancement (The Fleet) — 2-3 Weeks
 **Goal**: Implement multi-agent collaboration and UI observability.

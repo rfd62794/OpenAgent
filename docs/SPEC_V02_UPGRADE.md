@@ -8,6 +8,7 @@ Transform OpenAgent into a modular, ADK-powered governance framework that levera
 ### Phase 1: Core ADK Integration (Foundational)
 - **Integration Layer**: Initialize ADK `Orchestrator` to manage the `run_flow()` lifecycle.
 - **Primary Agents**: Refactor `assessor.py` into `AuditorAgent` and `writer.py` into `CoderAgent`.
+- **Self-Governance**: Implement a `SelfAuditorAgent` specifically for auditing OpenAgent v0.2's own code and tracking v0.3 planning.
 - **Skill Export**: Wrap `RepoScanner`, `DocReader`, and `StateWriter` as ADK `@tools`.
 - **Testing**: Establish integration tests using ADK's local execution mode.
 
