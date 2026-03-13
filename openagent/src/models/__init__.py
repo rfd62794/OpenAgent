@@ -10,3 +10,9 @@ from .directive import (
     TestRequirement,
     create_directive,
 )
+from .self_audit_finding import (
+    SelfAuditResult,
+    ArchitecturalInsight,
+    FrameworkMetric,
+    create_self_audit_result,
+)

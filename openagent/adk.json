@@ -32,10 +32,10 @@
     {
       "name": "self_auditor",
       "class": "openagent.src.agents.self_auditor_agent.SelfAuditorAgent",
-      "description": "Audits OpenAgent's own architecture",
+      "description": "Audits OpenAgent's own architecture and plans v0.3",
       "model": "openrouter:google/gemini-2.0-flash",
-      "temperature": 0.3,
-      "max_tokens": 2048
+      "temperature": 0.5,
+      "max_tokens": 4096
     }
   ],
   "tools": ["repo_scanner", "doc_reader", "state_writer"]
