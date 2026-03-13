@@ -90,16 +90,17 @@ Key considerations:
         """
         # Determine framework root
         if framework_root is None:
-            # Adjusting to reach project root from src/agents/self_auditor_agent.py
-            # Current file is in src/agents/
-            # Path(__file__).parent is src/agents/
-            # .parent.parent is src/
-            # .parent.parent.parent is project root (OpenAgent/)
-            framework_root = str(Path(__file__).parent.parent.parent)
+            # Current file is in openagent/src/agents/
+            # Path(__file__).parent is openagent/src/agents/
+            # .parent.parent is openagent/src/
+            # .parent.parent.parent is openagent/
+            # .parent.parent.parent.parent is project root (OpenAgent/)
+            framework_root = str(Path(__file__).parent.parent.parent.parent)
         
         framework_path = Path(framework_root)
         
         # Read key OpenAgent specification files
+        # Files are in the root or docs/ (relative to project root)
         spec_v02_content = self._read_file(
             framework_path / "docs" / "SPEC_V02_UPGRADE.md"
         )
@@ -107,7 +108,7 @@ Key considerations:
             framework_path / "docs" / "UPGRADE_ROADMAP.md"
         )
         migration_status = self._read_file(
-            framework_path / "OPENAGENT_ADK_MIGRATION.md"
+            framework_path / "openagent" / "OPENAGENT_ADK_MIGRATION.md"
         )
         
         # Analyze framework structure
@@ -155,6 +156,7 @@ Key considerations:
         }
         
         # Analyze src contents
+        # Structure is <root>/openagent/src/agents|models
         src_dir = framework_path / "openagent" / "src"
         if src_dir.exists():
             # Agents

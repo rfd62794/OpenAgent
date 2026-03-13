@@ -29,7 +29,11 @@ def test_self_auditor_identifies_framework_structure(monkeypatch):
     self_auditor = SelfAuditorAgent()
     
     # Path to openagent root (C:\Github\OpenAgent)
-    repo_path = Path(__file__).parent.parent.parent.parent
+    # __file__ is openagent/tests/test_self_auditor_agent.py
+    # .parent is openagent/tests/
+    # .parent.parent is openagent/
+    # .parent.parent.parent is OpenAgent/ (root)
+    repo_path = Path(__file__).parent.parent.parent
     structure = self_auditor._analyze_framework_structure(repo_path)
     
     # Should identify agents
