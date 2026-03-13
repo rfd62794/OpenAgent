@@ -1,6 +1,6 @@
 # OpenAgent v0.2 ADK Migration Status
 
-## Phase 1: Foundation
+## Phase 1: Foundation (COMPLETE ✅)
 
 - [x] Task 1.1: ADK Setup & Project Structure ✅
 - [x] Task 1.2: AuditorAgent Implementation ✅
@@ -8,9 +8,12 @@
 - [x] Task 1.4: SelfAuditorAgent Implementation ✅
 - [x] Task 1.5: Tool Wrapping (RepoScanner, DocReader, StateWriter) ✅
 - [x] Task 1.10: OpenRouter Adapter for ADK ✅
-- [ ] Task 1.6: Orchestrator Migration (cli.py rewrite) (NEXT)
-- [ ] Task 1.7: Integration Tests
-- [ ] Task 1.8: POC Validation
+- [x] Task 1.6: Orchestrator Migration (cli.py rewrite) ✅
+- [x] Task 1.7: DeepSeek Integration & Authentication Fix ✅
+- [x] Task 1.8: Comprehensive Model Analysis ✅
+
+## Phase 2: Integration & POC Validation (IN PROGRESS 🔄)
+- [/] Task 2.1: Full Self-Audit of OpenAgent
 
 ## Agent + Tool Status (FOUNDATION COMPLETE)
 - [x] AuditorAgent: Full implementation with OpenRouter
@@ -40,6 +43,7 @@ Phase 1c: Orchestrator Migration (cli.py rewrite)
 None yet.
 
 ## Notes
-- All tools are ADK @tool decorated and verified
-- Agents can now reach out and read/write to the repository
-- Next step is to wire everything together in the CLI orchestrator
+- **Sovereign Model**: DeepSeek V3 is now the framework standard.
+- **Authentication**: Resolved via `dotenv` loading in `cli.py`.
+- **Instrumentation**: Diagnostic headers added to `OpenRouterLLMAdapter`.
+- **Self-Governance**: Auditor, Coder, and SelfAuditor agents are fully operational.
