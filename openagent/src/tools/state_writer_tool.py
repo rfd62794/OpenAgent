@@ -2,16 +2,15 @@
 StateWriter Tool: Update and write state files.
 
 Wrapped from v0.1 state_writer.py for ADK compatibility.
+Uses Automatic Function Wrapping (ADK v1.27.0+).
 """
 
 from pathlib import Path
 from typing import Optional, Dict, Any
 from datetime import datetime
-from google.adk import tool
 import json
 
 
-@tool
 def update_current_state(
     repository_path: str,
     phase: str,
@@ -23,14 +22,14 @@ def update_current_state(
     Update the current.md state file with progress.
     
     Args:
-        repository_path: Path to the repository root
-        phase: Current phase (e.g., "Phase 1", "Phase 2")
-        status: Status update (e.g., "In Progress", "Complete")
-        notes: Optional notes about the current state
-        metrics: Optional metrics dict (e.g., test results)
+        repository_path: Path to the repository root.
+        phase: Current phase (e.g., "Phase 1", "Phase 2").
+        status: Status update (e.g., "In Progress", "Complete").
+        notes: Optional notes about the current state.
+        metrics: Optional metrics dict (e.g., test results).
     
     Returns:
-        Dictionary indicating success or error
+        A dictionary indicating success or error of the state update.
     """
     repo_path = Path(repository_path)
     state_file = repo_path / "docs" / "state" / "current.md"
@@ -72,22 +71,21 @@ def update_current_state(
         }
 
 
-@tool
 def write_assessment_result(
     repository_path: str,
     assessment_id: str,
     assessment_data: Dict[str, Any],
 ) -> Dict[str, Any]:
     """
-    Write an assessment result to a timestamped file.
+    Write an assessment result to a timestamped JSON file.
     
     Args:
-        repository_path: Path to the repository root
-        assessment_id: ID of the assessment
-        assessment_data: Assessment result data
+        repository_path: Path to the repository root.
+        assessment_id: ID of the assessment.
+        assessment_data: Assessment result data dictionary.
     
     Returns:
-        Dictionary indicating success or error
+        A dictionary indicating success, the path to the assessment file, and assessment ID.
     """
     repo_path = Path(repository_path)
     assessments_dir = repo_path / "docs" / "assessments"
@@ -111,22 +109,21 @@ def write_assessment_result(
         }
 
 
-@tool
 def write_directive_result(
     repository_path: str,
     directive_id: str,
     directive_data: Dict[str, Any],
 ) -> Dict[str, Any]:
     """
-    Write a directive result to a timestamped file.
+    Write a directive result to a timestamped JSON file.
     
     Args:
-        repository_path: Path to the repository root
-        directive_id: ID of the directive
-        directive_data: Directive result data
+        repository_path: Path to the repository root.
+        directive_id: ID of the directive.
+        directive_data: Directive result data dictionary.
     
     Returns:
-        Dictionary indicating success or error
+        A dictionary indicating success, the path to the directive file, and directive ID.
     """
     repo_path = Path(repository_path)
     directives_dir = repo_path / "docs" / "directives"

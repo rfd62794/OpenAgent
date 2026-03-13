@@ -2,15 +2,14 @@
 RepoScanner Tool: Scan repository structure and gather file inventory.
 
 Wrapped from v0.1 scanner.py for ADK compatibility.
+Uses Automatic Function Wrapping (ADK v1.27.0+).
 """
 
 from pathlib import Path
 from typing import Optional, List, Dict, Any
-from google.adk import tool
 import json
 
 
-@tool
 def scan_repository(
     repository_path: str,
     include_hidden: bool = False,
@@ -19,25 +18,15 @@ def scan_repository(
     """
     Scan a repository and return its structure and file inventory.
     
-    This tool analyzes a directory tree and provides:
-    - Directory structure (up to max_depth levels)
-    - File count by extension
-    - Key file locations (SPEC.md, CONSTITUTION.md, etc.)
-    - Python AST summary (if applicable)
+    This tool analyzes a directory tree and provides a structured overview.
     
     Args:
-        repository_path: Absolute or relative path to the repository
-        include_hidden: Whether to include hidden directories (default: False)
-        max_depth: Maximum directory depth to traverse (default: 10)
+        repository_path: Absolute or relative path to the repository.
+        include_hidden: Whether to include hidden directories (default: False).
+        max_depth: Maximum directory depth to traverse (default: 10).
     
     Returns:
-        Dictionary containing:
-        - structure: Directory tree representation
-        - file_counts: Count of files by extension
-        - key_files: Location of important files
-        - python_modules: List of Python modules found
-        - total_files: Total file count
-        - total_dirs: Total directory count
+        A dictionary containing repository structure, file counts, and key file locations.
     """
     repo_path = Path(repository_path)
     
@@ -180,7 +169,6 @@ def _find_python_modules(path: Path) -> List[str]:
     return sorted(modules)
 
 
-@tool
 def scan_specific_directory(
     repository_path: str,
     target_directory: str,
@@ -189,11 +177,11 @@ def scan_specific_directory(
     Scan a specific subdirectory within a repository.
     
     Args:
-        repository_path: Path to the repository root
-        target_directory: Relative path to the subdirectory to scan
+        repository_path: Path to the repository root.
+        target_directory: Relative path to the subdirectory to scan.
     
     Returns:
-        Dictionary with files and structure of the target directory
+        A dictionary with files and structure of the target directory.
     """
     repo_path = Path(repository_path)
     target_path = repo_path / target_directory

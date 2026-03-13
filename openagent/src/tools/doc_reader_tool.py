@@ -2,14 +2,13 @@
 DocReader Tool: Read and parse documentation files.
 
 Wrapped from v0.1 doc_reader.py for ADK compatibility.
+Uses Automatic Function Wrapping (ADK v1.27.0+).
 """
 
 from pathlib import Path
 from typing import Optional, Dict, Any, List
-from google.adk import tool
 
 
-@tool
 def read_document(
     repository_path: str,
     document_name: str,
@@ -17,19 +16,14 @@ def read_document(
     """
     Read a document from the repository.
     
-    Common documents:
-    - "SPEC.md" (feature specification)
-    - "CONSTITUTION.md" (governance principles)
-    - "AGENT_CONTRACT.md" (project contract)
-    - "README.md" (overview)
-    - "docs/state/current.md" (current progress)
+    Common documents include SPEC.md, CONSTITUTION.md, and CURRENT.md.
     
     Args:
-        repository_path: Path to the repository root
-        document_name: Name of the document to read
+        repository_path: Path to the repository root.
+        document_name: Name of the document to read.
     
     Returns:
-        Dictionary containing content and metadata
+        A dictionary containing document content, path, and metadata.
     """
     repo_path = Path(repository_path)
     
@@ -68,7 +62,6 @@ def read_document(
     }
 
 
-@tool
 def read_multiple_documents(
     repository_path: str,
     document_names: List[str],
@@ -77,11 +70,11 @@ def read_multiple_documents(
     Read multiple documents from the repository at once.
     
     Args:
-        repository_path: Path to the repository root
-        document_names: List of document names to read
+        repository_path: Path to the repository root.
+        document_names: List of document names to read.
     
     Returns:
-        Dictionary with results for each document
+        A dictionary with results for each document and a total count of documents read.
     """
     documents = {}
     for doc_name in document_names:
@@ -95,7 +88,6 @@ def read_multiple_documents(
     }
 
 
-@tool
 def parse_spec_md(
     repository_path: str,
 ) -> Dict[str, Any]:
@@ -103,10 +95,10 @@ def parse_spec_md(
     Read and parse SPEC.md, extracting key sections.
     
     Args:
-        repository_path: Path to the repository root
+        repository_path: Path to the repository root.
     
     Returns:
-        Dictionary with parsed sections
+        A dictionary with parsed sections from the specification document.
     """
     spec_result = read_document(repository_path, "SPEC.md")
     if not spec_result.get("exists"):
