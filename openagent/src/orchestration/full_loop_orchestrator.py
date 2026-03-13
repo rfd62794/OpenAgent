@@ -107,20 +107,66 @@ class FullLoopOrchestrator:
             
             self._log(f"Designed roadmap: {len(roadmap.phases)} phases, {len(roadmap.tasks)} tasks", level="detail")
             
-            # PHASE 3: ELABORATE
+            # PHASE 3: ELABORATE (Surgical)
             # ================================================================
-            self._log(f"\n[Phase 3/5] Task Elaboration")
+            self._log(f"\n[Phase 3/5] Task Elaboration (Surgical)")
             
             analyzer = self.analyzer(repository_path)
             codebase_map = analyzer.analyze(verbose=False)
             
             elaborated_tasks = []
             for task in roadmap.tasks:
-                elaborated = self.elaborator.elaborate_task(
-                    task=task,
-                    codebase_map=codebase_map,
-                    verbose=False,
+                # PASS 1: Blueprint (Skeleton generation)
+                skeletons = self.elaborator.blueprint_task(task, verbose=self.verbose)
+                
+                if not skeletons:
+                    raise Exception(f"Failed to blueprint task: {task.title}")
+                
+                # PASS 2: Flesh Out (Atomic step generation)
+                steps = []
+                total_minutes = 0
+                for skeleton in skeletons:
+                    detail = self.elaborator.flesh_out_step(
+                        skeleton=skeleton,
+                        codebase_map=codebase_map,
+                        task_context={"title": task.title, "description": task.description},
+                        verbose=self.verbose
+                    )
+                    
+                    # Assemble Step model
+                    step = Step(
+                        step_id=skeleton.step_id,
+                        sequence=skeleton.sequence,
+                        title=skeleton.title,
+                        description=skeleton.description,
+                        action_type=skeleton.action_type,
+                        file_path=skeleton.file_path,
+                        line_number=skeleton.line_number,
+                        code_to_insert=detail.code_to_insert,
+                        before_code=detail.before_code,
+                        after_code=detail.after_code,
+                        pattern_source=detail.pattern_source,
+                        estimated_minutes=detail.estimated_minutes,
+                        success_criteria=detail.success_criteria,
+                        validation_method=detail.validation_method,
+                        rollback_action=detail.rollback_action
+                    )
+                    steps.append(step)
+                    total_minutes += detail.estimated_minutes
+                
+                # ASSEMBLE: ElaboratedTask
+                elaborated = ElaboratedTask(
+                    task_id=task.task_id,
+                    title=task.title,
+                    original_task=task.dict(),
+                    steps=steps,
+                    refined_effort_minutes=total_minutes,
+                    refined_risk_level="low" if total_minutes < 120 else "medium",
+                    blockers=[],
+                    dependencies=task.dependencies,
+                    execution_order=[s.step_id for s in steps]
                 )
+                
                 elaborated_tasks.append(elaborated)
                 cycle_result.elaboration_results.append(elaborated.dict())
             
