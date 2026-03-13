@@ -8,7 +8,7 @@ sys.path.append(str(Path.cwd()))
 
 try:
     from src.agents.base_agent import BaseAgent
-    from src.models.directive import Task
+    from src.models.directive import Directive
     from src.orchestration.agent_factory import get_agents
     from src.analysis.repo_inventory import RepositoryInventory
     print("✅ All imports work!")
