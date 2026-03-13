@@ -1,0 +1,27 @@
+{
+  "version": "0.2-alpha",
+  "name": "openagent",
+  "description": "Spec-driven development framework powered by ADK",
+  "agents": [
+    {
+      "name": "auditor",
+      "description": "Audits repository compliance with SPEC.md",
+      "model": "gemini-2.0-flash"
+    },
+    {
+      "name": "coder",
+      "description": "Generates implementation directives",
+      "model": "gemini-2.0-flash"
+    },
+    {
+      "name": "self_auditor",
+      "description": "Audits OpenAgent's own architecture",
+      "model": "gemini-2.0-flash"
+    }
+  ],
+  "tools": [
+    "repo_scanner",
+    "doc_reader",
+    "state_writer"
+  ]
+}
