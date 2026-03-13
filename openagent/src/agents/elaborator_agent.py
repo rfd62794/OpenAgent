@@ -1,0 +1,242 @@
+"""
+TaskElaboratorAgent: Converts abstract tasks into concrete, file-aware steps.
+
+Takes a Task and CodebaseMap, outputs ElaboratedTask with file:line references.
+"""
+
+import json
+from datetime import datetime
+from typing import Optional, Dict, Any
+
+from openagent.src.agents.base_agent import BaseAgent
+from openagent.src.models.planning.task import Task
+from openagent.src.models.code_analysis import CodebaseMap, ElaboratedTask, Step, CodeSnippet, FileChange
+from openagent.src.orchestration.openrouter_llm import OpenRouterLLMAdapter
+
+
+class TaskElaboratorAgent(BaseAgent):
+    """
+    Converts abstract tasks into concrete, executable steps.
+    """
+    
+    ELABORATOR_SYSTEM_PROMPT = """You are an expert code elaborator specializing in Python projects.
+
+Given a task and a codebase map, you will:
+
+1. Identify exact files that need modification
+2. Find insertion points (line numbers)
+3. Reference similar code patterns as templates
+4. Generate concrete steps with file:line references
+5. Estimate effort accurately
+6. Identify blockers and risks
+
+For each step, you MUST include:
+- step_id: unique ID (e.g., step_1)
+- sequence: order number (starting from 1)
+- title: concise title of the step
+- description: clear explanation of what to do
+- action_type: create_file | add_code | modify_code | run_command | review
+- file_path: exact file path relative to repo root (or null for commands)
+- line_number: exactly where to insert/modify (or null)
+- code_to_insert: actual code to add/change (if applicable)
+- estimated_minutes: realistic effort estimate
+- success_criteria: list of items to verify completion
+- validation_method: ast_check | import_test | pytest | manual
+
+Output ONLY valid JSON matching the ElaboratedTask schema. Ensure the JSON is complete and well-formatted."""
+    
+    def __init__(
+        self,
+        llm_adapter: Optional[OpenRouterLLMAdapter] = None,
+        model: str = "deepseek/deepseek-chat",
+    ):
+        """Initialize the TaskElaboratorAgent."""
+        super().__init__(
+            name="elaborator",
+            description="Converts tasks into executable steps with file references",
+            system_prompt=self.ELABORATOR_SYSTEM_PROMPT,
+            llm_adapter=llm_adapter,
+            model=model,
+        )
+    
+    def execute(self, **kwargs) -> ElaboratedTask:
+        """Implementation of abstract execute method."""
+        task = kwargs.get("task")
+        codebase_map = kwargs.get("codebase_map")
+        return self.elaborate_task(task, codebase_map)
+
+    def elaborate_task(
+        self,
+        task: Task,
+        codebase_map: CodebaseMap,
+        verbose: bool = False,
+    ) -> ElaboratedTask:
+        """
+        Elaborate a task into concrete steps.
+        
+        Args:
+            task: Abstract task from DesignerAgent
+            codebase_map: Project analysis from PythonProjectAnalyzer
+            verbose: Whether to print progress
+        
+        Returns:
+            ElaboratedTask with file:line references and steps
+        """
+        
+        if verbose:
+            print(f"\n📝 Elaborating: {task.title}")
+        
+        # Build elaboration prompt
+        prompt = self._build_elaboration_prompt(task, codebase_map)
+        
+        # Call LLM
+        llm_response = self._generate(
+            prompt=prompt,
+            temperature=0.2,  # Lower temperature for precision
+            max_tokens=4096,
+        )
+        
+        # Parse response
+        elaborated = self._parse_elaborated_task(
+            llm_response=llm_response,
+            task=task,
+        )
+        
+        if verbose:
+            print(f"  ✓ {len(elaborated.steps)} steps, {elaborated.refined_effort_minutes} min")
+        
+        return elaborated
+    
+    def _build_elaboration_prompt(
+        self,
+        task: Task,
+        codebase_map: CodebaseMap,
+    ) -> str:
+        """Build the elaboration prompt"""
+        
+        target_files_context = ""
+        for file_path in task.file_paths:
+            if file_path in codebase_map.files:
+                file_info = codebase_map.files[file_path]
+                target_files_context += f"\n{file_path}:"
+                target_files_context += f"\n  Classes: {[c.name for c in file_info.classes]}"
+                target_files_context += f"\n  Functions: {[f.name for f in file_info.functions]}"
+                target_files_context += f"\n  LOC: {file_info.lines_of_code}"
+                target_files_context += f"\n  Imports: {file_info.imports}"
+            else:
+                target_files_context += f"\n{file_path}: [Target file does not exist yet]"
+
+        prompt = f"""
+Task Elaboration Request
+
+TASK: {task.title}
+DESCRIPTION: {task.description}
+TASK TYPE: {task.task_type}
+ORIGINAL ESTIMATE: {task.effort_estimate.likely_minutes} minutes
+
+TARGET FILES: {task.file_paths}
+
+CODEBASE CONTEXT:
+- Total Python files: {len(codebase_map.files)}
+- Pydantic models detected: {len(codebase_map.pydantic_models)}
+- Agents detected: {len(codebase_map.agents)}
+- Test files: {len(codebase_map.tests)}
+
+TARGET FILES STRUCTURE:
+{target_files_context}
+
+SIMILAR PATTERNS IN CODEBASE (Templates):
+- Pydantic models: {codebase_map.pydantic_models[:5]}
+- Agents: {codebase_map.agents[:5]}
+
+INSTRUCTIONS:
+
+1. Break the task into 4-8 concrete executable steps.
+2. For each step:
+   - Assign a unique step_id (step_1, step_2, etc.)
+   - Specify the exact action_type.
+   - Include the file_path and line_number (use analysis to find where to add/modify).
+   - Generate actual code snippets that match OpenAgent patterns.
+   - Estimate effort in minutes.
+   - Define concrete success_criteria.
+
+3. Refine the effort estimate: break it down into design, implementation, testing, and review.
+4. Identify any blockers or dependencies on other tasks or modules.
+
+Return ONLY valid JSON matching the ElaboratedTask schema.
+"""
+        return prompt
+    
+    def _parse_elaborated_task(
+        self,
+        llm_response: dict,
+        task: Task,
+    ) -> ElaboratedTask:
+        """Parse LLM response into ElaboratedTask"""
+        
+        try:
+            response_text = llm_response.get("text", "")
+            
+            # Extract JSON from potential code blocks
+            json_str = response_text
+            if "```json" in response_text:
+                json_str = response_text.split("```json")[-1].split("```")[0].strip()
+            elif "```" in response_text:
+                json_str = response_text.split("```")[-1].split("```")[0].strip()
+            
+            # Sanity check for JSON start/end
+            start_idx = json_str.find("{")
+            end_idx = json_str.rfind("}")
+            if start_idx != -1 and end_idx != -1:
+                json_str = json_str[start_idx:end_idx + 1]
+            
+            parsed = json.loads(json_str)
+            
+            # Parse steps
+            steps = []
+            for step_data in parsed.get("steps", []):
+                # Ensure validation_method is valid for model
+                steps.append(Step(**step_data))
+            
+            # Parse code snippets
+            code_snippets = []
+            for snippet_data in parsed.get("code_snippets", []):
+                code_snippets.append(CodeSnippet(**snippet_data))
+            
+            # Parse file changes
+            file_changes = []
+            for change_data in parsed.get("file_changes", []):
+                file_changes.append(FileChange(**change_data))
+                
+            # Create elaborated task
+            elaborated = ElaboratedTask(
+                task_id=task.task_id,
+                title=task.title,
+                original_task=task.model_dump(),
+                steps=steps,
+                code_snippets=code_snippets,
+                required_imports=parsed.get("required_imports", []),
+                file_changes=file_changes,
+                refined_effort_minutes=parsed.get("refined_effort_minutes", task.effort_estimate.likely_minutes),
+                refined_risk_level=parsed.get("refined_risk_level", "medium"),
+                blockers=parsed.get("blockers", []),
+                dependencies=parsed.get("dependencies", []),
+                execution_order=parsed.get("execution_order", list(range(1, len(steps) + 1))),
+                rollback_steps=[] # Could populate if LLM provides
+            )
+            
+            return elaborated
+        
+        except Exception as e:
+            # Fallback for parsing errors
+            print(f"Error parsing elaborated task: {e}")
+            return ElaboratedTask(
+                task_id=task.task_id,
+                title=task.title,
+                original_task=task.model_dump(),
+                steps=[],
+                refined_effort_minutes=task.effort_estimate.likely_minutes,
+                refined_risk_level="high",
+                blockers=[f"Failed to parse LLM response: {str(e)}"],
+                execution_order=[]
+            )
