@@ -1,6 +1,6 @@
 from typing import List, Dict, Optional
 from pydantic import BaseModel, Field
-from datetime import datetime
+from datetime import datetime, timezone
 
 from .goal import Goal
 from .phase import Phase
@@ -20,7 +20,7 @@ class RoadmapSummary(BaseModel):
 class Roadmap(BaseModel):
     """Root container for a hierarchical development plan."""
     roadmap_id: str = Field(..., description="Unique roadmap ID")
-    generated_at: datetime = Field(default_factory=datetime.now)
+    generated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
     source_assessment: str = Field(..., description="ID of source assessment")
     
     goals: List[Goal] = Field(default_factory=list)

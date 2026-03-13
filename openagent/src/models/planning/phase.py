@@ -1,7 +1,7 @@
 from typing import List, Optional, Dict
 from enum import Enum
 from pydantic import BaseModel, Field
-from datetime import datetime, date
+from datetime import datetime, date, timezone
 
 class RiskLevel(str, Enum):
     LOW = "low"
