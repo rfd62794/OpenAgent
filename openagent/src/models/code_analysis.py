@@ -235,6 +235,45 @@ class Step(BaseModel):
     rollback_action: Optional[str] = None
 
 
+class StepSkeleton(BaseModel):
+    """Outline of a step (Pass 1 of surgical elaboration)"""
+    step_id: str
+    sequence: int
+    title: str
+    description: str
+    action_type: str  # "create_file" | "add_code" | "modify_code" | "run_command" | "review"
+    
+    # Location (if relevant)
+    file_path: Optional[str] = None
+    line_number: Optional[int] = None
+    
+    # Pattern hint
+    pattern_type: Optional[str] = None  # "pydantic_model" | "agent" | "test" | etc.
+
+
+class StepDetail(BaseModel):
+    """Complete details for a step (Pass 2 of surgical elaboration)"""
+    step_id: str
+    
+    # Code
+    code_to_insert: Optional[str] = None
+    before_code: Optional[str] = None
+    after_code: Optional[str] = None
+    
+    # Validation
+    success_criteria: List[str] = Field(default_factory=list)
+    validation_method: str = "ast_check"  # "ast_check" | "import_test" | "pytest" | "manual"
+    
+    # References
+    pattern_source: Optional[str] = None
+    
+    # Timing
+    estimated_minutes: int = 15
+    
+    # Rollback
+    rollback_action: Optional[str] = None
+
+
 class CodeSnippet(BaseModel):
     """Actual code to insert"""
     id: str
