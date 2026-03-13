@@ -54,6 +54,7 @@ def test_granular_orchestrator_generates_roadmap(monkeypatch):
     roadmap_data = {
         "roadmap_id": "test_001",
         "name": "Test Roadmap",
+        "source_assessment": "assessment_test_001",
         "goals": [],
         "phases": [],
         "milestones": [],
@@ -72,7 +73,13 @@ def test_granular_orchestrator_generates_roadmap(monkeypatch):
             }
         ],
         "summary": {
-             "total_goals": 0, "total_phases": 0, "total_milestones": 0, "total_tasks": 1, "estimated_effort_days": 0.1, "risk_level": "low"
+             "total_goals": 0, 
+             "total_phases": 0, 
+             "total_milestones": 0, 
+             "total_tasks": 1, 
+             "estimated_effort_days": 0.1, 
+             "critical_path_days": 0.1,
+             "risk_level": "low"
         }
     }
     
