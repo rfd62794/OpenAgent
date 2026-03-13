@@ -19,6 +19,7 @@ from openagent.src.agents.executor_agent import ExecutorAgent
 from openagent.src.agents.verification_agent import VerificationAgent
 from openagent.src.models.evolution_cycle import CycleResult, EvolutionSummary
 from openagent.src.models.planning.roadmap import Roadmap
+from openagent.src.models.code_analysis import Step, ElaboratedTask
 
 
 class FullLoopOrchestrator:
