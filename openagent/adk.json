@@ -1,22 +1,32 @@
 {
   "version": "0.2-alpha",
   "name": "openagent",
-  "description": "Spec-driven development framework powered by ADK",
+  "description": "Spec-driven development framework powered by ADK + OpenRouter",
+  "llm_config": {
+    "provider": "openrouter",
+    "api_key_env": "OPENROUTER_API_KEY",
+    "default_model": "openai/gpt-4-turbo",
+    "models": {
+      "auditor": "openai/gpt-4-turbo",
+      "coder": "openai/gpt-4-turbo",
+      "self_auditor": "google/gemini-2.0-flash"
+    }
+  },
   "agents": [
     {
       "name": "auditor",
       "description": "Audits repository compliance with SPEC.md",
-      "model": "gemini-2.0-flash"
+      "model": "openrouter:openai/gpt-4-turbo"
     },
     {
       "name": "coder",
       "description": "Generates implementation directives",
-      "model": "gemini-2.0-flash"
+      "model": "openrouter:openai/gpt-4-turbo"
     },
     {
       "name": "self_auditor",
       "description": "Audits OpenAgent's own architecture",
-      "model": "gemini-2.0-flash"
+      "model": "openrouter:google/gemini-2.0-flash"
     }
   ],
   "tools": [
