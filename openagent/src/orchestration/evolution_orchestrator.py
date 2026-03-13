@@ -35,8 +35,8 @@ class EvolutionOrchestrator:
         
         # Initialize new agents
         # Note: In a full ADK implementation, these might also be in adk.json
-        self.executor = ExecutorAgent(llm_adapter=self.self_auditor.llm_adapter)
-        self.verifier = VerificationAgent(llm_adapter=self.self_auditor.llm_adapter)
+        self.executor = ExecutorAgent(llm_adapter=self.self_auditor.llm)
+        self.verifier = VerificationAgent(llm_adapter=self.self_auditor.llm)
     
     def evolve_one_cycle(
         self,
