@@ -21,4 +21,4 @@ dependencies = [
 ]
 
 [project.scripts]
-openagent = "openagent.cli:main"
+openagent = "openagent.src.cli:main"
