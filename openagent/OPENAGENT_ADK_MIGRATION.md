@@ -8,7 +8,7 @@
 - [x] Task 1.4: SelfAuditorAgent Implementation ✅
 - [x] Task 1.5: Tool Wrapping (RepoScanner, DocReader, StateWriter) ✅
 - [x] Task 1.10: OpenRouter Adapter for ADK ✅
-- [ ] Task 1.6: Orchestrator Migration (cli.py rewrite)
+- [ ] Task 1.6: Orchestrator Migration (cli.py rewrite) (NEXT)
 - [ ] Task 1.7: Integration Tests
 - [ ] Task 1.8: POC Validation
 
