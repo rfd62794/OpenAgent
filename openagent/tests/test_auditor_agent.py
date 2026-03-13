@@ -6,16 +6,18 @@ from openagent.src.agents.auditor_agent import AuditorAgent
 from openagent.src.models.assessment_result import AssessmentResult
 
 
-def test_auditor_agent_initialization():
+def test_auditor_agent_initialization(monkeypatch):
     """Test that AuditorAgent initializes correctly."""
+    monkeypatch.setenv("OPENROUTER_API_KEY", "sk-or-test-key")
     auditor = AuditorAgent()
     assert auditor.name == "auditor"
     assert "audit" in auditor.description.lower()
     assert auditor.llm is not None
 
 
-def test_auditor_agent_audit_missing_repo(tmp_path):
+def test_auditor_agent_audit_missing_repo(tmp_path, monkeypatch):
     """Test that auditor raises error for missing repository."""
+    monkeypatch.setenv("OPENROUTER_API_KEY", "sk-or-test-key")
     auditor = AuditorAgent()
     
     with pytest.raises(ValueError, match="Repository not found"):
