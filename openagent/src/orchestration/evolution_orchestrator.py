@@ -32,6 +32,7 @@ class EvolutionOrchestrator:
         self.agents = get_agents()
         self.self_auditor = self.agents["self_auditor"]
         self.coder = self.agents["coder"]
+        self.designer = self.agents["designer"]
         
         # Initialize new agents
         # Note: In a full ADK implementation, these might also be in adk.json
@@ -136,6 +137,36 @@ class EvolutionOrchestrator:
         
         return evolution_history
     
+    def plan_evolution(
+        self,
+        repository_path: str,
+        constraints: Optional[Dict[str, Any]] = None,
+    ) -> Dict[str, Any]:
+        """
+        Generate a comprehensive roadmap for framework evolution.
+        
+        Args:
+            repository_path: Path to repository
+            constraints: Planning constraints
+            
+        Returns:
+            Dict including the generated roadmap
+        """
+        repo_path = Path(repository_path)
+        
+        # 1. Audit current state
+        print(f"\n🔍 Auditing framework for planning...")
+        assessment = self.self_auditor.audit_framework(str(repo_path))
+        
+        # 2. Design Roadmap
+        print(f"\n📐 Designing strategic roadmap...")
+        plan_result = self.designer.generate_roadmap(
+            assessment=assessment,
+            constraints=constraints or {}
+        )
+        
+        return plan_result
+
     def continuous_evolution(self, repository_path: str, interval_seconds: int = 3600):
         """
         Run continuous evolution (self-healing loop).

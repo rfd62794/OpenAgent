@@ -10,6 +10,7 @@ from typing import Dict, Any, List
 from ..agents.auditor_agent import AuditorAgent
 from ..agents.coder_agent import CoderAgent
 from ..agents.self_auditor_agent import SelfAuditorAgent
+from ..agents.designer_agent import DesignerAgent
 
 # Import tool functions (standard Python functions, not decorated)
 from ..tools.repo_scanner_tool import (
@@ -104,6 +105,7 @@ class AgentFactory:
             "auditor": AgentFactory.create_auditor_agent(),
             "coder": AgentFactory.create_coder_agent(),
             "self_auditor": AgentFactory.create_self_auditor_agent(),
+            "designer": AgentFactory.create_designer_agent(),
         }
 
 
