@@ -42,7 +42,15 @@ Guidelines:
 - No code generation yet—just the skeleton.
 - Identify exact file paths and estimated line numbers.
 
-Output MUST be a JSON array of StepSkeleton objects."""
+Output MUST be a JSON array of StepSkeleton objects.
+Each StepSkeleton object MUST contain:
+- step_id: string (e.g., "step_1")
+- sequence: integer (1, 2, 3...)
+- title: string (short name)
+- description: string (detailed goal)
+- action_type: string ("create_file", "add_code", "modify_code", "run_command", "review")
+- file_path: string (optional)
+- line_number: integer (optional)"""
 
     FLESH_OUT_SYSTEM_PROMPT = """You are an expert Python developer.
 Your role is to take a specific step skeleton and generate the exact code and validation criteria for it.
@@ -58,7 +66,14 @@ Generate:
 - Realistic effort estimate.
 - Validation method (ast_check, import_test, pytest).
 
-Output MUST be a JSON object matching the StepDetail schema."""
+Output MUST be a JSON object matching the StepDetail schema:
+- step_id: string (matching the skeleton)
+- code_to_insert: string (actual code)
+- before_code: string (context for replacement, optional)
+- after_code: string (context for replacement, optional)
+- success_criteria: array of strings
+- validation_method: string ("ast_check", "import_test", "pytest", "manual")
+- estimated_minutes: integer"""
     
     def __init__(
         self,
@@ -404,7 +419,39 @@ Generate the exact implementation details (code, validation, effort).
                 else:
                     data = [data]
             
-            return [StepSkeleton(**item) for item in data]
+            # Heuristic fix for missing fields
+            sanitized_data = []
+            for i, item in enumerate(data):
+                if not isinstance(item, dict):
+                    continue
+                    
+                # Fix 'step' -> 'sequence' and 'step_id'
+                if "step" in item and "sequence" not in item:
+                    try:
+                        item["sequence"] = int(item["step"])
+                    except (ValueError, TypeError):
+                        item["sequence"] = i + 1
+                
+                if "sequence" not in item:
+                    item["sequence"] = i + 1
+                    
+                if "step_id" not in item:
+                    item["step_id"] = f"step_{item['sequence']}"
+                
+                # Default title/description if missing
+                if "title" not in item:
+                    item["title"] = item.get("description", f"Step {item['sequence']}")[:50]
+                
+                if "description" not in item:
+                    item["description"] = item.get("title", f"Implementation step {item['sequence']}")
+                    
+                # Default action if missing
+                if "action_type" not in item:
+                    item["action_type"] = "modify_code"
+                    
+                sanitized_data.append(item)
+            
+            return [StepSkeleton(**item) for item in sanitized_data]
         except Exception as e:
             print(f"Error parsing step skeletons: {e}")
             return []
@@ -419,6 +466,14 @@ Generate the exact implementation details (code, validation, effort).
             # Ensure step_id consistency
             data["step_id"] = skeleton.step_id
             
+            # Defaults for StepDetail
+            if "success_criteria" not in data:
+                data["success_criteria"] = [f"Complete {skeleton.title}"]
+            if "validation_method" not in data:
+                data["validation_method"] = "ast_check"
+            if "estimated_minutes" not in data:
+                data["estimated_minutes"] = 15
+                
             return StepDetail(**data)
         except Exception as e:
             # Fallback for parsing errors in a single step
@@ -429,6 +484,15 @@ Generate the exact implementation details (code, validation, effort).
                 cleaned = re.sub(r',\s*([\]}])', r'\1', json_str)
                 data = json.loads(cleaned)
                 data["step_id"] = skeleton.step_id
+                
+                # Apply defaults again
+                if "success_criteria" not in data:
+                    data["success_criteria"] = [f"Complete {skeleton.title}"]
+                if "validation_method" not in data:
+                    data["validation_method"] = "ast_check"
+                if "estimated_minutes" not in data:
+                    data["estimated_minutes"] = 15
+                    
                 return StepDetail(**data)
             except Exception:
                 pass
