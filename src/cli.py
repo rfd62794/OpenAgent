@@ -308,8 +308,8 @@ def elaborate(roadmap: str, output: Optional[str], verbose: bool):
     roadmap_file = Path(roadmap)
     roadmap_data = json.loads(roadmap_file.read_text(encoding="utf-8"))
     
-    # Get repo path (assume root is 3 levels up from src/cli.py)
-    repo_path = Path(__file__).parent.parent.parent
+    # Get repo path (assume root is 2 levels up from src/cli.py)
+    repo_path = Path(__file__).parent.parent
     
     # Generate executable roadmap
     orchestrator = GranularPlanningOrchestrator()
@@ -398,8 +398,8 @@ def execute_task(roadmap: str, task_id: str, dry_run: bool, no_rollback: bool):
         
     task_obj = ElaboratedTask(**task_data)
     
-    # Get repo path (assume root is 3 levels up from src/cli.py)
-    repo_path = Path(__file__).parent.parent.parent
+    # Get repo path (assume root is 2 levels up from src/cli.py)
+    repo_path = Path(__file__).parent.parent
     
     executor = ExecutorAgent()
     report = executor.execute_elaborated_task(
