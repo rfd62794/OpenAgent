@@ -1,25 +1,77 @@
-from typing import Any, Optional
+"""
+Base Agent class for ADK integration.
+
+All OpenAgent agents (Auditor, Coder, SelfAuditor) inherit from this.
+"""
+
+from abc import ABC, abstractmethod
+from typing import Any, Optional, List
 from openagent.src.orchestration.openrouter_llm import OpenRouterLLMAdapter
 
-class BaseAgent:
-    """Base class for all ADK-based agents in OpenAgent."""
+
+class BaseAgent(ABC):
+    """Abstract base class for OpenAgent agents."""
     
     def __init__(
-        self, 
-        name: str, 
-        model: OpenRouterLLMAdapter, 
+        self,
+        name: str,
+        description: str,
         system_prompt: str,
-        description: Optional[str] = None
+        llm_adapter: Optional[OpenRouterLLMAdapter] = None,
+        model: str = "openai/gpt-4-turbo",
     ):
+        """
+        Initialize a base agent.
+        
+        Args:
+            name: Agent name (e.g., "auditor", "coder")
+            description: Agent description
+            system_prompt: System prompt defining the agent's role
+            llm_adapter: LLM adapter (if None, creates default OpenRouter adapter)
+            model: Model identifier (e.g., "openai/gpt-4-turbo")
+        """
         self.name = name
-        self.model = model
-        self.system_prompt = system_prompt
         self.description = description
-
-    def query(self, prompt: str, **kwargs) -> dict[str, Any]:
-        """Query the underlying LLM with the agent's context."""
-        return self.model.generate(
+        self.system_prompt = system_prompt
+        self.model = model
+        
+        if llm_adapter is None:
+            self.llm = OpenRouterLLMAdapter(model=model)
+        else:
+            self.llm = llm_adapter
+    
+    @abstractmethod
+    def execute(self, **kwargs) -> Any:
+        """
+        Execute the agent's primary task.
+        
+        Implementation varies by agent type.
+        """
+        pass
+    
+    def _generate(
+        self,
+        prompt: str,
+        tools: Optional[List[dict]] = None,
+        temperature: float = 0.7,
+        max_tokens: int = 2048,
+    ) -> dict[str, Any]:
+        """
+        Helper method to call the LLM via OpenRouter.
+        
+        Args:
+            prompt: User prompt
+            tools: List of tool definitions
+            temperature: Model temperature
+            max_tokens: Max tokens in response
+        
+        Returns:
+            dict with 'text', 'tool_calls', 'model', 'usage'
+        """
+        return self.llm.generate(
             prompt=prompt,
             system_prompt=self.system_prompt,
-            **kwargs
+            tools=tools,
+            temperature=temperature,
+            max_tokens=max_tokens,
         )
