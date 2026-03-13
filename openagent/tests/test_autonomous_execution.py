@@ -68,11 +68,13 @@ def test_executor_execute_add_code(tmp_path):
         step_id="step_2",
         sequence=2,
         title="Add Print",
+        description="Adds a print statement.",
         action_type="add_code",
         file_path="test_add.py",
         line_number=2,
         code_to_insert="    print('hi')",
-        estimated_minutes=1
+        estimated_minutes=1,
+        validation_method="ast_check"
     )
     
     executor._do_add_code(step, tmp_path)
@@ -93,11 +95,13 @@ def test_executor_execute_modify_code(tmp_path):
         step_id="step_3",
         sequence=3,
         title="Modify X",
+        description="Modifies variable X.",
         action_type="modify_code",
         file_path="test_modify.py",
         before_code="x = 10",
         code_to_insert="x = 20",
-        estimated_minutes=1
+        estimated_minutes=1,
+        validation_method="ast_check"
     )
     
     executor._do_modify_code(step, tmp_path)
