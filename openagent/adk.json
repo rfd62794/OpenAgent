@@ -38,5 +38,46 @@
       "max_tokens": 4096
     }
   ],
-  "tools": ["repo_scanner", "doc_reader", "state_writer"]
+  "tools": [
+    {
+      "name": "scan_repository",
+      "class": "openagent.src.tools.repo_scanner_tool.scan_repository",
+      "description": "Scan repository structure and file inventory"
+    },
+    {
+      "name": "scan_specific_directory",
+      "class": "openagent.src.tools.repo_scanner_tool.scan_specific_directory",
+      "description": "Scan a specific subdirectory"
+    },
+    {
+      "name": "read_document",
+      "class": "openagent.src.tools.doc_reader_tool.read_document",
+      "description": "Read a document from the repository"
+    },
+    {
+      "name": "read_multiple_documents",
+      "class": "openagent.src.tools.doc_reader_tool.read_multiple_documents",
+      "description": "Read multiple documents at once"
+    },
+    {
+      "name": "parse_spec_md",
+      "class": "openagent.src.tools.doc_reader_tool.parse_spec_md",
+      "description": "Parse SPEC.md and extract sections"
+    },
+    {
+      "name": "update_current_state",
+      "class": "openagent.src.tools.state_writer_tool.update_current_state",
+      "description": "Update current.md with progress"
+    },
+    {
+      "name": "write_assessment_result",
+      "class": "openagent.src.tools.state_writer_tool.write_assessment_result",
+      "description": "Write assessment results to file"
+    },
+    {
+      "name": "write_directive_result",
+      "class": "openagent.src.tools.state_writer_tool.write_directive_result",
+      "description": "Write directive results to file"
+    }
+  ]
 }
