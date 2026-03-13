@@ -250,6 +250,92 @@ def progress(roadmap: str):
 
 
 @cli.command()
+@click.option("--roadmap", "-r", type=click.Path(exists=True), help="Roadmap JSON file")
+@click.option("--output", "-o", type=click.Path(), help="Output file for executable roadmap")
+@click.option("--verbose", "-v", is_flag=True, help="Verbose output")
+def elaborate(roadmap: str, output: Optional[str], verbose: bool):
+    """
+    Elaborate a roadmap into executable steps.
+    
+    Takes a high-level roadmap and converts it to granular,
+    file-aware, executable specifications.
+    
+    EXAMPLE:
+        openagent elaborate --roadmap docs/roadmaps/roadmap.json --output docs/roadmaps/executable.json
+    """
+    from .orchestration.granular_orchestrator import GranularPlanningOrchestrator
+    from .models.planning.roadmap import Roadmap
+    
+    if not roadmap:
+        click.echo("❌ Please provide a roadmap file path.")
+        return
+        
+    # Load roadmap
+    roadmap_file = Path(roadmap)
+    roadmap_data = json.loads(roadmap_file.read_text(encoding="utf-8"))
+    
+    # Get repo path (assume root is 3 levels up from src/cli.py)
+    repo_path = Path(__file__).parent.parent.parent
+    
+    # Generate executable roadmap
+    orchestrator = GranularPlanningOrchestrator()
+    roadmap_obj = Roadmap(**roadmap_data)
+    
+    executable = orchestrator.generate_executable_roadmap(
+        roadmap=roadmap_obj,
+        repository_path=str(repo_path),
+        verbose=verbose,
+    )
+    
+    # Save
+    output_path = output or str(roadmap_file.parent / f"{roadmap_file.stem}_executable.json")
+    orchestrator.save_executable_roadmap(executable, output_path)
+    
+    click.echo(f"\n✅ Executable roadmap saved to {output_path}")
+
+
+@cli.command()
+@click.argument("executable_roadmap", type=click.Path(exists=True))
+@click.option("--task-id", "-t", help="Show specific task")
+@click.option("--detailed", is_flag=True, help="Show all steps and code")
+def show_roadmap(executable_roadmap: str, task_id: Optional[str], detailed: bool):
+    """
+    Display an executable roadmap.
+    
+    EXAMPLE:
+        openagent show-roadmap docs/roadmaps/executable.json --detailed
+    """
+    data = json.loads(Path(executable_roadmap).read_text(encoding="utf-8"))
+    
+    summary = data.get("summary", {})
+    click.echo(f"\n📊 Executable Roadmap Summary")
+    click.echo(f"   Tasks: {summary.get('total_tasks', 0)}")
+    click.echo(f"   Steps: {summary.get('total_steps', 0)}")
+    click.echo(f"   Effort: {summary.get('total_effort_minutes', 0)} minutes")
+    
+    if detailed:
+        click.echo(f"\n📋 Elaborated Tasks:")
+        for task in data.get("elaborated_tasks", []):
+            if task_id and task.get('task_id') != task_id:
+                continue
+                
+            click.echo(f"\n   [{task.get('task_id')}] {task['title']}")
+            click.echo(f"   Refined Effort: {task.get('refined_effort_minutes')}m | Risk: {task.get('refined_risk_level')}")
+            
+            for step in task.get("steps", []):
+                click.echo(f"     Step {step['sequence']}: {step['title']}")
+                if step.get("file_path"):
+                    loc = f":{step.get('line_number')}" if step.get('line_number') else ""
+                    click.echo(f"       📍 {step['file_path']}{loc}")
+                if step.get("code_to_insert"):
+                    # Only show snippet if detailed and it's small/relevant
+                    code = step['code_to_insert']
+                    if len(code) > 200:
+                        code = code[:200] + "..."
+                    click.echo(f"       📝 Code: {code.replace('\n', ' ')}")
+
+
+@cli.command()
 def status():
     """
     Show OpenAgent status and configuration.
