@@ -1,27 +1,26 @@
-# ADK Upgrade Opportunities
+# ADK Upgrade Opportunities & Synergy Analysis
 
-## 1. Synergistic Components
-| OpenAgent v0.1 Component | ADK Replacement/Enhancement | Leverage Point (ROI) |
-| :--- | :--- | :--- |
-| `openagent/cli.py` | ADK `Orchestrator` | **High**: Decouples logic; enables multi-agent scenarios. |
-| `StateAssessor` | ADK `Agent` (Assessment Specialist) | **Medium**: Standardizes prompt management and model routing. |
-| `DirectiveWriter` | ADK `Agent` (Directive Specialist) | **Medium**: Consistency in output; better tool integration. |
-| `model_router.py` | ADK Model Routing | **Low**: Reduces custom boilerplate for model switching. |
-| Custom function calls | ADK `@tool` decorated functions | **High**: Standardizes how code agents interact with the FS. |
+## 1. Component Synergy Map
 
-## 2. New Capabilities from ADK
-- **Multi-Agent Collaboration**: Use ADK to coordinate an "Auditor Agent" and a "Developer Agent" in a single session.
-- **Web Interface**: Leverage `adk web` for a visual dashboard of repo state and habit history.
-- **Deployment**: Native path to scaling OpenAgent to team-wide Vertex AI instances.
-- **Model Agnosticism**: Easier testing against non-Gemini models via ADK's unified interface.
+| Component | Action | ADK Replacement/Enhancement | ROI |
+| :--- | :--- | :--- | :--- |
+| `cli.py` Lifecycle | **Replace** | `adk.Orchestrator` | **High**: Decouples logic from UI; enables multi-agent flow. |
+| `StateAssessor` | **Refactor** | `adk.Agent` (Auditor) | **High**: Native schema validation replaces regex parsing. |
+| `DirectiveWriter` | **Refactor** | `adk.Agent` (Implementer) | **Medium**: Better tool integration for FS operations. |
+| `RepoScanner` | **Enhance** | `adk.Tool` set | **High**: Allows any agent to "call" a scan on-demand. |
+| `HabitEngine` | **Enhance** | `adk.Agent` (Analyst) | **Medium**: Standardizes how habits are inferred. |
 
-## 3. Preservation Areas (OpenAgent Custom Logic)
-- **The Constitution**: ADK has no concept of a "Bill of Rights" for a repo. This stays.
-- **Spec-Drift Auditor**: The specific logic that compares `SPEC.md` to AST scans.
-- **Habit Engine**: The weighted decay history model is unique and highly valuable.
-- **0-Fail Test Floor**: This is a policy layer; ADK provides the tools, OpenAgent provides the discipline.
+## 2. Synergy Analysis (ROI)
+The primary ROI of this upgrade is **Orchestration Scalability**. By moving to ADK, we can implement "Phase 2" features like "Audit-Before-Implementation" sessions where two agents verify a plan before execution, significantly reducing the chance of "vibe-coding" or spec drift.
 
-## 4. Risk Assessment
-- **Dependency Risk**: Moving to ADK introduces a dependency on the Google-maintained library.
-- **Breaking Changes**: Refactoring `cli.py` to use ADK `Orchestrator` will be a significant breaking change for v0.1.
-- **Migration Effort**: Need a clear path to ensure v0.1 repos (with `AGENT_CONTRACT.md`) continue to function.
+## 3. Risk Assessment
+- **Integration Friction**: Refactoring the core `run_flow()` in `cli.py` is a high-risk operation that could break existing deployment scripts.
+- **Dependency Risk**: Introducing `google-adk` adds significant external weight to the framework.
+- **Breaking Changes**: The `AssessmentResult` and `Directive` formats may drift during the transition to ADK structured outputs.
+
+## 4. Effort Estimates
+- **Foundation (Core ADK)**: 6 hours (Setup, shim creation, basic `Agent` classes).
+- **Assessor Refactor**: 4 hours (Migrating prompts to ADK `AuditorAgent`).
+- **Tool Export**: 3 hours (Wrapping `RepoScanner`, `DocReader`, `StateWriter`).
+- **Orchestration Migration**: 8 hours (Total rewrite of `cli.py` flow).
+- **Validation & Compatibility**: 4 hours (Ensuring v0.1 projects still work).
