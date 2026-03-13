@@ -34,7 +34,8 @@ def cli():
     Core workflow:
       openagent evolve --cycles 5
     """
-    pass
+    # Load environment variables from .env if present
+    load_dotenv(find_dotenv())
 
 
 @cli.command()
