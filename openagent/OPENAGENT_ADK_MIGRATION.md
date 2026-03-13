@@ -47,3 +47,39 @@ None yet.
 - **Authentication**: Resolved via `dotenv` loading in `cli.py`.
 - **Instrumentation**: Diagnostic headers added to `OpenRouterLLMAdapter`.
 - **Self-Governance**: Auditor, Coder, and SelfAuditor agents are fully operational.
+
+# Granular Planning Layer - Phase 4
+
+## Components Implemented
+
+- [x] PythonProjectAnalyzer: Full codebase analysis with AST parsing
+- [x] TaskElaboratorAgent: Elaborates tasks into concrete steps
+- [x] GranularPlanningOrchestrator: Multi-pass pipeline
+- [x] Pydantic models for code analysis
+- [x] CLI commands: `openagent elaborate`, `openagent show-roadmap`
+- [x] Test suite: test_granular_planning.py
+
+## Capabilities
+
+✅ Codebase analysis (files, imports, patterns)
+✅ Task elaboration (abstract -> concrete)
+✅ File:line references in steps
+✅ Code snippet generation
+✅ Effort estimation refinement
+✅ Risk assessment
+✅ Blocker detection
+
+## Status
+
+Task 4.1 Complete: Granular Planning Layer Implementation ✅
+
+## What's Enabled
+
+OpenAgent can now:
+1. Audit itself (SelfAuditorAgent)
+2. Design upgrade plans (DesignerAgent)
+3. **Elaborate plans into executable steps (TaskElaboratorAgent)** ← NEW
+4. Execute code changes (ExecutorAgent)
+5. Verify improvements (VerificationAgent)
+
+Result: Surgical-precision autonomous planning and execution.
