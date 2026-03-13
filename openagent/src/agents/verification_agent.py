@@ -31,6 +31,24 @@ class VerificationAgent(AuditorAgent):
         self.name = "verifier"
         self.description = "Verifies execution results and detects regressions"
     
+    def execute(self, **kwargs) -> Any:
+        """
+        Execute the agent via the base class interface.
+        
+        Expected kwargs:
+            repository_path: Repo path
+            before_assessment: AssessmentResult
+            after_assessment: AssessmentResult
+        """
+        repository_path = kwargs.get("repository_path", ".")
+        before = kwargs.get("before_assessment")
+        after = kwargs.get("after_assessment")
+        
+        if not before or not after:
+            return {"success": False, "error": "Assessments missing for VerificationAgent"}
+            
+        return self.verify_execution(repository_path, before, after)
+    
     def verify_execution(
         self,
         repository_path: str,

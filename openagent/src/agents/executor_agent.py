@@ -54,6 +54,24 @@ Output status in JSON format."""
             model=model,
         )
     
+    def execute(self, **kwargs) -> Any:
+        """
+        Execute the agent via the base class interface.
+        
+        Expected kwargs:
+            directive: Directive to execution
+            repository_path: Repo path
+            dry_run: bool
+        """
+        directive = kwargs.get("directive")
+        repository_path = kwargs.get("repository_path", ".")
+        dry_run = kwargs.get("dry_run", True)
+        
+        if not directive:
+            return {"success": False, "error": "No directive provided to ExecutorAgent"}
+            
+        return self.execute_directive(directive, repository_path, dry_run=dry_run)
+    
     def execute_directive(
         self,
         directive: Directive,
