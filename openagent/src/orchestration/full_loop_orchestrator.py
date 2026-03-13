@@ -222,7 +222,7 @@ class FullLoopOrchestrator:
         
         roadmap_data = {
             "roadmap_id": f"roadmap_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}",
-            "source_assessment": assessment.assessment_id if hasattr(assessment, 'assessment_id') else "manual_audit",
+            "source_assessment": getattr(assessment, 'self_audit_id', getattr(assessment, 'assessment_id', 'manual_audit')),
             "goals": [
                 {
                     "goal_id": "goal_001",
