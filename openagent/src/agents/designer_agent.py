@@ -76,32 +76,48 @@ Ensure no circular dependencies and that every task belongs to exactly one miles
     
     def generate_roadmap(
         self,
-        assessment: AssessmentResult,
+        assessment: Any,
         constraints: Dict[str, Any] = None,
     ) -> Dict[str, Any]:
         """
-        Generate a hierarchical roadmap from an assessment.
+        Generate a hierarchical roadmap from an assessment or self-audit.
         
         Args:
-            assessment: AssessmentResult from AuditorAgent
-            constraints: Planning constraints (max_phases, budget, etc.)
+            assessment: AssessmentResult or SelfAuditResult
+            constraints: Planning constraints
             
         Returns:
-            Dictionary with 'roadmap' object or 'error'
+            Dictionary with 'roadmap' data or 'error'
         """
-        print(f"\n🎨 DesignerAgent: Generating roadmap for assessment {assessment.assessment_id}...")
+        # Determine ID and findings based on type
+        plan_id = getattr(assessment, "assessment_id", getattr(assessment, "self_audit_id", "unknown"))
+        health = getattr(assessment, "framework_health", "unknown")
+        
+        # Extract recommendations
+        recs = getattr(assessment, "v03_recommended_features", [])
+        
+        # Build summary for prompt
+        findings_summary = f"- Framework Health: {health}\n"
+        findings_summary += f"- Recommendations: {recs}\n"
+        
+        if hasattr(assessment, "is_spec_compliant"):
+            findings_summary += f"- Spec Compliant: {assessment.is_spec_compliant}\n"
+            findings_summary += f"- Drift Findings: {len(assessment.spec_drift_findings)}\n"
+        elif hasattr(assessment, "architectural_insights"):
+            findings_summary += f"- Architectural Insights: {len(assessment.architectural_insights)}\n"
+            findings_summary += f"- Readiness for v0.3: {getattr(assessment, 'readiness_for_v03', 'unknown')}\n"
+
+        print(f"\n🎨 DesignerAgent: Generating roadmap for {plan_id}...")
         
         input_prompt = f"""
-Assessment Summary:
-- Framework Health: {assessment.framework_health}
-- Spec Compliant: {assessment.is_spec_compliant}
-- Drift Findings: {len(assessment.spec_drift_findings)}
-- Recommendations: {assessment.v03_recommended_features}
+Audit Result Summary:
+{findings_summary}
 
 Constraints:
 {json.dumps(constraints or {}, indent=2)}
 
-Generate a complete Roadmap JSON structure for these improvements.
+Generate a complete, hierarchical Roadmap JSON structure for these improvements.
+The Roadmap should address the top recommendations through a structured multi-phase plan.
 """
         
         try:
