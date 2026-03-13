@@ -58,7 +58,7 @@ Key principles:
     def __init__(
         self,
         llm_adapter: Optional[OpenRouterLLMAdapter] = None,
-        model: str = "openai/gpt-4-turbo",
+        model: str = "deepseek/deepseek-chat",
     ):
         """Initialize the CoderAgent."""
         super().__init__(

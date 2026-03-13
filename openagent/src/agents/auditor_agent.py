@@ -49,7 +49,7 @@ Output MUST be valid JSON matching the AssessmentResult schema."""
     def __init__(
         self,
         llm_adapter: Optional[OpenRouterLLMAdapter] = None,
-        model: str = "openai/gpt-4-turbo",
+        model: str = "deepseek/deepseek-chat",
     ):
         """Initialize the AuditorAgent."""
         super().__init__(

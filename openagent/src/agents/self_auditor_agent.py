@@ -62,7 +62,7 @@ Key considerations:
     def __init__(
         self,
         llm_adapter: Optional[OpenRouterLLMAdapter] = None,
-        model: str = "google/gemini-2.0-flash",
+        model: str = "deepseek/deepseek-chat",
     ):
         """Initialize the SelfAuditorAgent."""
         super().__init__(
