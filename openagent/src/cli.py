@@ -327,6 +327,11 @@ def show_roadmap(executable_roadmap: str, task_id: Optional[str], detailed: bool
                 if step.get("file_path"):
                     loc = f":{step.get('line_number')}" if step.get('line_number') else ""
                     click.echo(f"       📍 {step['file_path']}{loc}")
+                if step.get("code_to_insert"):
+                    # Only show snippet if detailed and it's small/relevant
+                    code = step['code_to_insert']
+                    if len(code) > 200:
+                        code = code[:200] + "..."
                     click.echo(f"       📝 Code: {code.replace('\n', ' ')}")
 
 
