@@ -34,11 +34,21 @@ class BaseAgent(ABC):
         self.description = description
         self.system_prompt = system_prompt
         self.model = model
+        self.tools = []
         
         if llm_adapter is None:
             self.llm = OpenRouterLLMAdapter(model=model)
         else:
             self.llm = llm_adapter
+    
+    def register_tools(self, tools: List[Any]):
+        """
+        Register tools for this agent.
+        
+        Args:
+            tools: List of tool functions or ADK tools.
+        """
+        self.tools.extend(tools)
     
     @abstractmethod
     def execute(self, **kwargs) -> Any:
