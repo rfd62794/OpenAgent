@@ -13,7 +13,7 @@ from pathlib import Path
 from openagent.src.agents.base_agent import BaseAgent
 from openagent.src.models.assessment_result import (
     AssessmentResult,
-    SpecDriftFind,
+    SpecDriftFinding,
     ConstitutionalViolation,
     create_assessment_result,
 )
