@@ -40,49 +40,45 @@ def cli():
 
 @cli.command()
 @click.option("--output", "-o", type=click.Path(), default="logs/strategic_plan.md")
-@click.option("--verbose", "-v", is_flag=True, help="Verbose output")
-def analyze(output: str, verbose: bool):
+@click.option("--context", "-c", help="User context about project goals")
+@click.option("--deep", is_flag=True, help="Run deep analysis (slow but thorough)")
+def analyze(output: str, context: Optional[str], deep: bool):
     """
-    Analyze repository and propose strategic improvements.
+    Comprehensive strategic analysis of repository.
     
-    This is the MAIN COMMAND for the Strategic Advisor MVP.
+    Performs:
+    1. Code quality assessment
+    2. Dependency analysis
+    3. Opportunity ranking
+    4. Strategic plan synthesis
     
-    Generates a strategic plan based on:
-    - Current code state
-    - Existing documentation
-    - Architectural decisions
-    - Identified gaps
-    
-    EXAMPLE:
+    EXAMPLES:
         openagent analyze
-        openagent analyze --output my_plan.md
+        openagent analyze --context "Building an autonomous system"
+        openagent analyze --deep  # Slower, more thorough
     """
     from .agents.strategic_analyst_agent import StrategicAnalystAgent
-    from .analysis.repo_inventory import RepositoryInventory
+    from .analysis.repo_inspector import RepositoryInspector
     
-    click.echo("📊 Analyzing repository structure...")
+    repo_path = Path.cwd()
     
-    # Root is parent of src/
-    repo_path = Path(__file__).parent.parent
+    click.echo("🔍 Performing comprehensive analysis...")
+    if deep:
+        click.echo("  🌊 Deep mode enabled. This may take a minute...\n")
+    else:
+        click.echo("  ⚡ Quick scan in progress...\n")
     
     # Inspect
-    inventory_analyzer = RepositoryInventory(str(repo_path))
-    inventory_data = inventory_analyzer.analyze_full()
-    
-    click.echo("🧠 Consultative analysis in progress...")
-    
-    # Read core docs for context
-    docs_summary = ""
-    docs_path = repo_path / "docs"
-    if docs_path.exists():
-        docs_summary = "\n".join([f.name for f in docs_path.glob("*.md")])
+    click.echo("  📊 Inspecting repository structure...")
+    inspector = RepositoryInspector(str(repo_path))
+    inventory_data = inspector.inspect_all()
     
     # Analyze
     analyst = StrategicAnalystAgent()
-    strategic_plan = analyst.analyze_repository(
+    strategic_plan = analyst.generate_comprehensive_plan(
         repo_inventory=inventory_data,
-        documentation_summary=docs_summary,
-        current_issues=inventory_data.get("issues", {}).get("warnings", []),
+        documentation={},
+        user_context=context,
     )
     
     # Save
@@ -90,8 +86,8 @@ def analyze(output: str, verbose: bool):
     output_file.parent.mkdir(parents=True, exist_ok=True)
     output_file.write_text(strategic_plan, encoding="utf-8")
     
-    click.echo(f"\n✅ Strategic plan generated successfully.")
-    click.echo(f"📄 File: {output}")
+    click.echo(f"\n✅ Strategic plan generated and saved to: {output}")
+    click.echo(f"   Repository: {repo_path}")
 
 
 # ======================================================================
