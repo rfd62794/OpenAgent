@@ -39,8 +39,8 @@ class LLMCallMetrics:
         self.output_tokens = usage.get("completion_tokens", 0)
         self.total_tokens = self.input_tokens + self.output_tokens
         
-        # Calculate cost based on model
-        self.cost_usd = self._calculate_cost()
+        # Calculate cost based on model or use provided cost from OpenRouter
+        self.cost_usd = usage.get("cost", self._calculate_cost())
     
     def fail(self, error: str):
         """Record failure"""
@@ -265,16 +265,6 @@ class OpenRouterLLMAdapter:
                 tools=tool_definitions,
                 **kwargs
             )
-            
-            # DEBUG: Show raw response structure
-            print("\nDEBUG: Full OpenRouter Response:")
-            try:
-                # Convert the response object to a dict for printing
-                resp_json = response.model_dump()
-                print(json.dumps(resp_json, indent=2))
-            except Exception as e:
-                print(f"DEBUG: Could not dump response to JSON: {e}")
-                print(f"DEBUG: Raw response object: {response}")
             
             choice = response.choices[0]
             result = {
