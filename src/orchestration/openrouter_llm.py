@@ -266,6 +266,16 @@ class OpenRouterLLMAdapter:
                 **kwargs
             )
             
+            # DEBUG: Show raw response structure
+            print("\nDEBUG: Full OpenRouter Response:")
+            try:
+                # Convert the response object to a dict for printing
+                resp_json = response.model_dump()
+                print(json.dumps(resp_json, indent=2))
+            except Exception as e:
+                print(f"DEBUG: Could not dump response to JSON: {e}")
+                print(f"DEBUG: Raw response object: {response}")
+            
             choice = response.choices[0]
             result = {
                 "text": choice.message.content,
