@@ -20,7 +20,7 @@ from .analysis.repo_inventory import RepositoryInventory
 
 
 @click.group()
-@click.version_option("0.2.2")
+@click.version_option("0.2.2-advisor")
 def cli():
     """
     OpenAgent v0.2.2: Autonomous Self-Architecting Framework
