@@ -48,14 +48,23 @@ Focus on actionable insights, not judgment."""
         Analyze code quality based on inventory and structure.
         """
         
+        struct_str = json.dumps(repo_structure, indent=2)
+        inv_str = json.dumps(code_inventory, indent=2)
+        
+        # Safeguard: Truncate if too large (approx 40k chars each)
+        if len(struct_str) > 40000:
+            struct_str = struct_str[:40000] + "\n... [truncated due to size]"
+        if len(inv_str) > 40000:
+            inv_str = inv_str[:40000] + "\n... [truncated due to size]"
+
         prompt = f"""
 Analyze the following codebase:
 
 Structure:
-{json.dumps(repo_structure, indent=2)}
+{struct_str}
 
 Code Inventory:
-{json.dumps(code_inventory, indent=2)}
+{inv_str}
 
 Provide assessment across these dimensions:
 

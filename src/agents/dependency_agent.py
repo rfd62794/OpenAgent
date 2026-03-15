@@ -50,17 +50,29 @@ Focus on: which components are "load-bearing"?"""
         Analyze dependencies and impact.
         """
         
+        struct_str = json.dumps(code_structure, indent=2)
+        agents_str = json.dumps(agent_list, indent=2)
+        models_str = json.dumps(model_list, indent=2)
+        
+        # Safeguard: Truncate if too large
+        if len(struct_str) > 40000:
+            struct_str = struct_str[:40000] + "\n... [truncated]"
+        if len(agents_str) > 10000:
+            agents_str = agents_str[:10000] + "\n... [truncated]"
+        if len(models_str) > 10000:
+            models_str = models_str[:10000] + "\n... [truncated]"
+
         prompt = f"""
 System Components:
 
 Agents:
-{json.dumps(agent_list, indent=2)}
+{agents_str}
 
 Models:
-{json.dumps(model_list, indent=2)}
+{models_str}
 
 Structure:
-{json.dumps(code_structure, indent=2)}
+{struct_str}
 
 Provide dependency analysis:
 

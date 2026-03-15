@@ -73,9 +73,14 @@ class RepositoryInspector:
         
         # Basic metrics for core modules
         src_path = self.repo_path / "src"
+        exclusions = ["__pycache__", ".venv", ".git", "node_modules", "dist", "build"]
+        
         if src_path.exists():
             for py_file in src_path.rglob("*.py"):
                 rel_path = py_file.relative_to(self.repo_path).as_posix()
+                if any(ex in rel_path for ex in exclusions):
+                    continue
+                    
                 try:
                     lines = py_file.read_text(encoding="utf-8").splitlines()
                     code_state["module_metrics"][rel_path] = {
