@@ -509,6 +509,149 @@ def inventory(output: str, fix: bool):
 
 
 @cli.command()
+@click.option("--agent", "-a", help="Filter by agent name")
+@click.option("--model", "-m", help="Filter by model")
+@click.option("--limit", "-l", default=20, help="Limit results")
+def costs(agent: Optional[str], model: Optional[str], limit: int):
+    """
+    Show LLM usage and costs.
+    
+    EXAMPLES:
+        openagent costs
+        openagent costs --agent strategic_analyst
+        openagent costs --model deepseek/deepseek-chat
+    """
+    from .orchestration.openrouter_llm import _cost_tracker
+    
+    summary = _cost_tracker.get_summary()
+    
+    click.echo("\n" + "="*70)
+    click.echo("LLM COST & USAGE SUMMARY")
+    click.echo("="*70)
+    
+    click.echo(f"\n💰 TOTALS")
+    click.echo(f"   Total Cost: ${summary['total_cost_usd']:.4f}")
+    click.echo(f"   Total Tokens: {summary['total_tokens']:,}")
+    click.echo(f"   Total Calls: {summary['total_calls']}")
+    click.echo(f"   Avg Cost/Call: ${summary['cost_per_call_avg']:.6f}")
+    
+    if summary['failed_calls'] > 0:
+        click.echo(f"   Failed Calls: {summary['failed_calls']} ⚠️")
+    
+    click.echo(f"\n📊 BY AGENT")
+    for agent_name, stats in sorted(
+        summary['by_agent'].items(),
+        key=lambda x: x[1]['cost'],
+        reverse=True
+    ):
+        if agent and agent not in agent_name:
+            continue
+        click.echo(
+            f"   {agent_name:30} ${stats['cost']:.4f} "
+            f"({stats['calls']} calls, {stats['tokens']:,} tokens)"
+        )
+    
+    click.echo(f"\n🔧 BY MODEL")
+    for model_name, stats in sorted(
+        summary['by_model'].items(),
+        key=lambda x: x[1]['cost'],
+        reverse=True
+    ):
+        if model and model not in model_name:
+            continue
+        click.echo(
+            f"   {model_name:30} ${stats['cost']:.4f} "
+            f"({stats['calls']} calls, {stats['tokens']:,} tokens)"
+        )
+    
+    click.echo(f"\n📋 RECENT CALLS")
+    
+    log_file = Path("logs/cost_tracking.jsonl")
+    if log_file.exists():
+        try:
+            lines = log_file.read_text(encoding="utf-8").split("\n")
+            recent = []
+            
+            for line in reversed(lines):
+                if not line.strip():
+                    continue
+                try:
+                    data = json.loads(line)
+                    if agent and agent not in data.get('agent', ''):
+                        continue
+                    if model and model not in data.get('model', ''):
+                        continue
+                    recent.append(data)
+                    if len(recent) >= limit:
+                        break
+                except:
+                    pass
+            
+            for call in recent:
+                status_icon = "✅" if call['status'] == "success" else "❌"
+                ts = call['timestamp'].split('T')[1].split('.')[0] if 'T' in call['timestamp'] else call['timestamp']
+                click.echo(
+                    f"   {status_icon} {ts:8} | "
+                    f"{call['agent']:20} | ${call['cost_usd']:.6f} | "
+                    f"{call['total_tokens']:5} tokens"
+                )
+        except:
+            click.echo("   (Error reading recent calls)")
+
+
+@cli.command()
+@click.option("--budget", "-b", type=float, help="Set budget in USD")
+@click.option("--alert", "-a", type=float, help="Set alert threshold in USD")
+def budget(budget: Optional[float], alert: Optional[float]):
+    """
+    Set and view cost budget.
+    
+    EXAMPLES:
+        openagent budget --budget 100
+        openagent budget --alert 50
+        openagent budget  # Show current
+    """
+    budget_file = Path("logs/budget.json")
+    
+    current = {}
+    if budget_file.exists():
+        try:
+            current = json.loads(budget_file.read_text(encoding="utf-8"))
+        except:
+            pass
+    
+    if budget is not None:
+        current['limit'] = budget
+        click.echo(f"✅ Budget set to ${budget:.2f}")
+    
+    if alert is not None:
+        current['alert_at'] = alert
+        click.echo(f"✅ Alert threshold set to ${alert:.2f}")
+    
+    budget_file.parent.mkdir(parents=True, exist_ok=True)
+    budget_file.write_text(json.dumps(current, indent=2), encoding="utf-8")
+    
+    from .orchestration.openrouter_llm import _cost_tracker
+    summary = _cost_tracker.get_summary()
+    spent = summary['total_cost_usd']
+    
+    click.echo(f"\n💰 BUDGET STATUS")
+    if current.get('limit'):
+        limit_val = current['limit']
+        remaining = limit_val - spent
+        pct = (spent / limit_val) * 100 if limit_val > 0 else 0
+        click.echo(f"   Limit: ${limit_val:.2f}")
+        click.echo(f"   Spent: ${spent:.4f} ({pct:.1f}%)")
+        click.echo(f"   Remaining: ${remaining:.2f}")
+        
+        if current.get('alert_at') and spent > current['alert_at']:
+            click.echo(f"   ⚠️  ALERT: Exceeded ${current['alert_at']:.2f} threshold!")
+    else:
+        click.echo(f"   Spent: ${spent:.4f}")
+        click.echo(f"   No budget limit set")
+
+
+@cli.command()
 def status():
     """
     Show OpenAgent status and configuration.

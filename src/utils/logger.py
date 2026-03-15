@@ -58,6 +58,29 @@ class OpenAgentLogger:
     def get_log_file(self) -> str:
         """Return path to current log file"""
         return str(self.log_file)
+    
+    def log_with_cost(self, level: str, message: str, cost_context: Optional[Dict] = None):
+        """Log with cost information"""
+        
+        entry = {
+            "timestamp": datetime.utcnow().isoformat(),
+            "level": level,
+            "message": message,
+        }
+        
+        if cost_context:
+            entry.update(cost_context)
+        
+        # We can also write to a separate structured JSON log for easier parsing
+        structured_log = self.output_dir / "structured_evolution.jsonl"
+        try:
+            with open(structured_log, "a", encoding="utf-8") as f:
+                f.write(json.dumps(entry) + "\n")
+        except:
+            pass
+            
+        # Also log to standard logger
+        getattr(self.logger, level.lower())(message + (f" | Cost: {json.dumps(cost_context)}" if cost_context else ""))
 
 # Global logger instance
 _logger: Optional[OpenAgentLogger] = None

@@ -10,7 +10,9 @@ import time
 import json
 from pathlib import Path
 from datetime import datetime, timezone
-from typing import Optional, List
+from typing import Optional, List, Dict
+
+from src.orchestration.openrouter_llm import _cost_tracker
 
 from src.orchestration.agent_factory import get_agents
 from src.orchestration.granular_orchestrator import GranularPlanningOrchestrator
@@ -72,6 +74,7 @@ class FullLoopOrchestrator:
         """
         
         cycle_start = time.time()
+        cycle_start_cost = _cost_tracker.total_cost
         
         self._log(f"\n{'='*60}")
         self._log(f"EVOLUTION CYCLE {cycle_number}")
@@ -282,8 +285,17 @@ class FullLoopOrchestrator:
         finally:
             # Record timing
             cycle_result.duration_seconds = time.time() - cycle_start
-            self.logger.step(f"cycle_{cycle_number}", f"Duration: {cycle_result.duration_seconds:.1f}s")
-            self._log(f"\nCycle duration: {cycle_result.duration_seconds:.1f}s", level="detail")
+            
+            # Record cost
+            cycle_end_cost = _cost_tracker.total_cost
+            cycle_cost = cycle_end_cost - cycle_start_cost
+            
+            self.logger.log_with_cost(
+                "INFO",
+                f"Cycle {cycle_number} completed. Duration: {cycle_result.duration_seconds:.1f}s",
+                {"cycle_cost_usd": round(cycle_cost, 6), "total_cost_usd": round(cycle_end_cost, 6)}
+            )
+            self._log(f"\nCycle duration: {cycle_result.duration_seconds:.1f}s | Cost: ${cycle_cost:.6f}", level="detail")
         
         # After elaboration, generate directive for manual review/records
         if elaborated_tasks and self.directive_generator:

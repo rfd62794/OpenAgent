@@ -66,6 +66,7 @@ class BaseAgent(ABC):
         tools: Optional[List[dict]] = None,
         temperature: float = 0.7,
         max_tokens: int = 2048,
+        directive_id: Optional[str] = None,
     ) -> dict[str, Any]:
         """
         Helper method to call the LLM via OpenRouter.
@@ -76,6 +77,7 @@ class BaseAgent(ABC):
             tools: List of tool definitions
             temperature: Model temperature
             max_tokens: Max tokens in response
+            directive_id: Optional identifier for the directive being executed
         
         Returns:
             dict with 'text', 'tool_calls', 'model', 'usage'
@@ -86,4 +88,6 @@ class BaseAgent(ABC):
             tools=tools,
             temperature=temperature,
             max_tokens=max_tokens,
+            agent_name=self.name,
+            directive_id=directive_id,
         )
