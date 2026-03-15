@@ -38,11 +38,11 @@ def cli():
     load_dotenv(find_dotenv())
 
 
-@cli.command()
+@click.argument("path", type=click.Path(exists=True), required=False)
 @click.option("--output", "-o", type=click.Path(), default="logs/strategic_plan.md")
 @click.option("--context", "-c", help="User context about project goals")
 @click.option("--deep", is_flag=True, help="Run deep analysis (slow but thorough)")
-def analyze(output: str, context: Optional[str], deep: bool):
+def analyze(path: Optional[str], output: str, context: Optional[str], deep: bool):
     """
     Comprehensive strategic analysis of repository.
     
@@ -60,7 +60,7 @@ def analyze(output: str, context: Optional[str], deep: bool):
     from .agents.strategic_analyst_agent import StrategicAnalystAgent
     from .analysis.repo_inspector import RepositoryInspector
     
-    repo_path = Path.cwd()
+    repo_path = Path(path) if path else Path.cwd()
     
     click.echo("🔍 Performing comprehensive analysis...")
     if deep:
