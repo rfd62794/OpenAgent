@@ -38,6 +38,7 @@ def cli():
     load_dotenv(find_dotenv())
 
 
+@cli.command()
 @click.argument("path", type=click.Path(exists=True), required=False)
 @click.option("--output", "-o", type=click.Path(), default="logs/strategic_plan.md")
 @click.option("--context", "-c", help="User context about project goals")
