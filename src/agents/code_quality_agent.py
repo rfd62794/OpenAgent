@@ -51,11 +51,11 @@ Focus on actionable insights, not judgment."""
         struct_str = json.dumps(repo_structure, indent=2)
         inv_str = json.dumps(code_inventory, indent=2)
         
-        # Safeguard: Truncate if too large (approx 40k chars each)
-        if len(struct_str) > 40000:
-            struct_str = struct_str[:40000] + "\n... [truncated due to size]"
-        if len(inv_str) > 40000:
-            inv_str = inv_str[:40000] + "\n... [truncated due to size]"
+        # Safeguard: Aggressive truncation (approx 10k chars each)
+        if len(struct_str) > 10000:
+            struct_str = struct_str[:10000] + "\n... [truncated due to size]"
+        if len(inv_str) > 10000:
+            inv_str = inv_str[:10000] + "\n... [truncated due to size]"
 
         prompt = f"""
 Analyze the following codebase:
