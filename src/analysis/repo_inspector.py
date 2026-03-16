@@ -1,50 +1,109 @@
-"""
-Advanced Repository Inspector: Deep introspection of codebase state.
-"""
-
-import json
+import os
+import logging
 from pathlib import Path
-from typing import Dict, Any, List
+from typing import Dict, Any, List, Optional
 from .repo_inventory import RepositoryInventory
+
+logger = logging.getLogger(__name__)
+
+class ValidationError(Exception):
+    """Repository validation error"""
+    pass
+
+class RepositoryValidator:
+    """Validates repository before analysis"""
+    
+    @staticmethod
+    def validate_repo_path(repo_path: str) -> Path:
+        """Validate repository path exists and is readable"""
+        path = Path(repo_path)
+        
+        if not path.exists():
+            raise ValidationError(f"Repository path does not exist: {repo_path}")
+        
+        if not path.is_dir():
+            raise ValidationError(f"Path is not a directory: {repo_path}")
+        
+        if not os.access(path, os.R_OK):
+            raise ValidationError(f"No read permission on repository: {repo_path}")
+        
+        return path
+    
+    @staticmethod
+    def validate_file_readability(file_path: Path) -> bool:
+        """Check if file is readable and valid UTF-8"""
+        try:
+            if not os.access(file_path, os.R_OK):
+                return False
+            
+            # Try to detect if it's binary by reading a small chunk
+            with open(file_path, 'rb') as f:
+                chunk = f.read(1024)
+                if b'\x00' in chunk:
+                    return False
+            
+            # Verify it's valid UTF-8
+            file_path.read_text(encoding='utf-8')
+            return True
+        except (UnicodeDecodeError, PermissionError, OSError):
+            return False
+    
+    @staticmethod
+    def safe_read_file(file_path: Path, max_size: int = 1_000_000) -> Optional[str]:
+        """Safely read file with size limits"""
+        try:
+            size = file_path.stat().st_size
+            if size > max_size:
+                logger.warning(f"Skipping large file: {file_path} ({size} bytes)")
+                return None
+            
+            return file_path.read_text(encoding='utf-8')
+        except Exception as e:
+            logger.debug(f"Failed to read file {file_path}: {e}")
+            return None
 
 class RepositoryInspector:
     """
-    Deep introspection of repository structure and code state.
-    Wraps and extends RepositoryInventory for the advanced analysis pipeline.
+    Deep introspection of repository structure and code state with safety checks.
     """
     
     def __init__(self, repo_path: str):
-        self.repo_path = Path(repo_path)
-        self.inventory_manager = RepositoryInventory(repo_path)
+        self.repo_path = RepositoryValidator.validate_repo_path(repo_path)
+        self.inventory_manager = RepositoryInventory(str(self.repo_path))
+        self.logger = logger
     
     def inspect_all(self) -> Dict[str, Any]:
-        """
-        Perform a comprehensive inspection of the entire repository.
-        
-        Returns a dictionary containing:
-        - structure: directory tree and file lists
-        - code_state: specific information about agents, models, and core modules
-        - documentation: summaries of available docs
-        - issues: identified gaps and technical debt
-        """
-        # Get base inventory data
-        base_data = self.inventory_manager.analyze_full()
-        
-        # Enhance with deep code state analysis
-        code_state = self._analyze_code_state(base_data)
-        
-        # Final combined report
-        return {
-            "repository": str(self.repo_path),
-            "structure": base_data.get("structure", {}),
-            "code_state": code_state,
-            "issues": base_data.get("issues", {}),
-            "statistics": base_data.get("statistics", {}),
-            "critical_paths": base_data.get("critical_paths", {}),
-        }
+        """Safe repository inspection"""
+        try:
+            self.logger.info(f"Starting inspection: {self.repo_path}")
+            
+            # Get base inventory data
+            base_data = self.inventory_manager.analyze_full()
+            
+            # Enhance with deep code state analysis
+            code_state = self._analyze_code_state(base_data)
+            
+            self.logger.info(f"Inspection completed successfully: {self.repo_path}")
+            
+            return {
+                "repository": str(self.repo_path),
+                "status": "success",
+                "structure": base_data.get("structure", {}),
+                "code_state": code_state,
+                "issues": base_data.get("issues", {}),
+                "statistics": base_data.get("statistics", {}),
+                "critical_paths": base_data.get("critical_paths", {}),
+            }
+        except Exception as e:
+            self.logger.error(f"Inspection failed for {self.repo_path}: {e}")
+            return {
+                "repository": str(self.repo_path),
+                "status": "error",
+                "error": str(e),
+            }
     
     def _analyze_code_state(self, base_data: Dict[str, Any]) -> Dict[str, Any]:
-        """Deep analysis of specific code components."""
+        """Deep analysis of specific code components with safety checks."""
         code_state = {
             "agent_files": [],
             "model_files": [],
@@ -80,16 +139,24 @@ class RepositoryInspector:
                 rel_path = py_file.relative_to(self.repo_path).as_posix()
                 if any(ex in rel_path for ex in exclusions):
                     continue
+                
+                # Use validator for safety
+                if not RepositoryValidator.validate_file_readability(py_file):
+                    continue
+                    
+                content = RepositoryValidator.safe_read_file(py_file)
+                if content is None:
+                    continue
                     
                 try:
-                    lines = py_file.read_text(encoding="utf-8").splitlines()
+                    lines = content.splitlines()
                     code_state["module_metrics"][rel_path] = {
                         "loc": len(lines),
                         "imports": len([l for l in lines if l.strip().startswith(("import ", "from "))]),
                         "classes": len([l for l in lines if l.strip().startswith("class ")]),
                         "functions": len([l for l in lines if l.strip().startswith("def ")]),
                     }
-                except:
-                    pass
+                except Exception as e:
+                    self.logger.debug(f"Failed to process metrics for {py_file}: {e}")
                     
         return code_state
