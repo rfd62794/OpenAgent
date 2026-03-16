@@ -8,6 +8,8 @@ from .base_agent import BaseAgent
 from .code_quality_agent import CodeQualityAgent
 from .dependency_agent import DependencyAgent
 from .opportunity_agent import OpportunityAgent
+from .documentation_agent import DocumentationAgent
+from .test_coverage_agent import TestCoverageAgent
 
 
 class StrategicAnalystAgent(BaseAgent):
@@ -18,11 +20,12 @@ class StrategicAnalystAgent(BaseAgent):
     SYSTEM_PROMPT = """You are an expert Strategic Repository Advisor synthesizing deep technical analysis.
 
 Your role is to:
-1. Orchestrate specialized analysis from Code Quality, Dependency, and Opportunity agents.
+1. Orchestrate specialized analysis from Code Quality, Dependency, Opportunity, Documentation, and Test Coverage agents.
 2. Formulate a high-level executive summary of repository health.
 3. Define tactical and strategic priorities (Quick Wins vs. Long-term Stabilization).
 4. Map system risks and load-bearing components.
 5. Provide a phased, actionable roadmap for system evolution.
+6. Assess SDD (Spec-Driven Development) alignment and documentation currency.
 
 Output must be a high-fidelity Markdown document tailored for a Lead Architect or CTO."""
 
@@ -41,6 +44,8 @@ Output must be a high-fidelity Markdown document tailored for a Lead Architect o
         self.code_quality_agent = CodeQualityAgent(llm_adapter, model)
         self.dependency_agent = DependencyAgent(llm_adapter, model)
         self.opportunity_agent = OpportunityAgent(llm_adapter, model)
+        self.documentation_agent = DocumentationAgent(llm_adapter, model)
+        self.test_coverage_agent = TestCoverageAgent(llm_adapter, model)
 
     def execute(self, **kwargs) -> Any:
         """BaseAgent implementation - triggers the comprehensive plan generation."""
@@ -62,7 +67,9 @@ Output must be a high-fidelity Markdown document tailored for a Lead Architect o
         1. Code Quality Analysis
         2. Dependency Analysis
         3. Opportunity Identification
-        4. Synthesis into Strategic Plan
+        4. Documentation Analysis
+        5. Test Coverage Analysis
+        6. Synthesis into Strategic Plan
         """
         
         # Phase 1: Code Quality
@@ -83,24 +90,41 @@ Output must be a high-fidelity Markdown document tailored for a Lead Architect o
         # Phase 3: Opportunities
         print("💡 Finding opportunities...")
         gaps = repo_inventory.get("issues", {}).get("warnings", [])
-        # If gaps is empty, look in critical_paths missing
         if not gaps:
             for path, data in repo_inventory.get("critical_paths", {}).items():
                 if not data.get("exists"):
                     gaps.append(f"Missing critical component: {path}")
 
         risks = dependencies.get("fragile_chains", [])
-        
         opportunities = self.opportunity_agent.find_opportunities(
             gaps=gaps,
             code_metrics=code_metrics,
             dependency_risks=risks,
         )
         
-        # Phase 4: Synthesis
+        # Phase 4: Documentation (NEW)
+        print("📚 Analyzing documentation...")
+        doc_analysis = self.documentation_agent.analyze_documentation(
+            repo_structure=repo_inventory.get("structure", {}),
+            documentation_files=documentation or {},
+            code_state=repo_inventory.get("code_state", {}),
+            user_context=user_context,
+        )
+        
+        # Phase 5: Test Coverage (NEW)
+        print("🧪 Analyzing test coverage...")
+        test_analysis = self.test_coverage_agent.analyze_test_coverage(
+            repo_structure=repo_inventory.get("structure", {}),
+            code_files=repo_inventory.get("code_state", {}).get("all_files", []),
+            test_files=repo_inventory.get("code_state", {}).get("test_files", []),
+            code_state=repo_inventory.get("code_state", {}),
+            user_context=user_context,
+        )
+        
+        # Phase 6: Synthesis
         print("📋 Synthesizing strategic plan...")
         synthesis_prompt = f"""
-Deep technical analysis results:
+Deep technical analysis results from 5 specialist agents:
 
 CODE QUALITY METRICS:
 {json.dumps(code_metrics, indent=2)}
@@ -111,40 +135,54 @@ DEPENDENCY ANALYSIS:
 RANKED OPPORTUNITIES:
 {json.dumps(opportunities[:10] if isinstance(opportunities, list) else opportunities, indent=2)}
 
+DOCUMENTATION ASSESSMENT:
+{doc_analysis.get('analysis', '')[:2000]}
+
+TEST COVERAGE ASSESSMENT:
+{test_analysis.get('analysis', '')[:2000]}
+
 USER CONTEXT:
 {user_context or 'None provided'}
 
 Generate a COMPREHENSIVE STRATEGIC PLAN that includes:
 
-1. **Executive Summary** (2-3 sentences)
+1. **Executive Summary** (3-4 sentences)
    - High-level health assessment.
    - Most critical priority.
 
 2. **Current State Assessment** (with metrics)
-   - Code quality score (derived from metrics).
-   - Testing/Maintainability assessment.
-   - Dependency health (coupling/fragility).
+   - Code quality score.
+   - Test coverage percentage (estimate).
+   - Documentation alignment with spec (SDD).
    - Technical debt inventory.
 
-3. **Critical Path & Quick Wins**
+3. **SDD Alignment** (Critical)
+   - Is the spec driving the code?
+   - Drift analysis: Plan vs. Reality.
+   - Documentation currency.
+
+4. **Critical Path & Quick Wins**
    - Top 3-5 prioritized recommendations.
-   - Effort/Impact rationale.
-   - What they unlock.
+   - High-risk untested areas.
+   - Documentation gaps blocking progress.
 
-4. **Phased Evolution Roadmap**
-   - Phase 1: Foundation/Stabilization (Quick wins)
-   - Phase 2: Modernization (Integration/Refactoring)
-   - Phase 3: Enhancement (New scale/capabilities)
+5. **Phased Evolution Roadmap**
+   - Phase 1: Foundation & Quick Wins (Stabilization)
+   - Phase 2: Coverage & Alignment (Modernization)
+   - Phase 3: Enhancement & Future Scale (Capabilities)
 
-5. **Risk Analysis & Load-Bearing Components**
+6. **SDD & Documentation Roadmap**
+   - Spec update priorities.
+   - Documentation improvement plan.
+
+7. **Risk & Blockers**
    - Critical dependencies and fragile chains.
-   - Points of failure.
-   - Mitigation strategies.
+   - Silent point of failure.
 
-6. **Success Criteria**
-   - Tangible markers of progress for each phase.
+8. **Success Criteria**
+   - Tangible markers for each phase.
 
-Format as structured, high-fidelity markdown. Be extremely specific to the analyzed codebase."""
+Format as structured, high-fidelity markdown. Be extremely specific and actionable."""
         
         plan_response = self._generate(
             prompt=synthesis_prompt,

@@ -701,6 +701,91 @@ def health():
     click.echo("\n✨ Diagnostics complete.")
 
 
+@cli.command(name="assess-docs")
+@click.option("--output", "-o", type=click.Path(), default="logs/documentation_assessment.md", help="Output file")
+def assess_docs(output: str):
+    """
+    Assess documentation health and SDD alignment.
+    
+    Answers: "Is my spec driving my code? What's drifted?"
+    
+    EXAMPLE:
+        openagent assess-docs
+    """
+    from .agents.documentation_agent import DocumentationAgent
+    from .analysis.repo_inspector import RepositoryInspector
+    from .utils.logger import get_logger
+    
+    logger = get_logger()
+    logger.log_operation("Documentation Assessment", "start")
+    
+    repo_path = Path.cwd()
+    click.echo(f"📚 Assessing documentation for: {repo_path}")
+    
+    inspector = RepositoryInspector(str(repo_path))
+    inventory = inspector.inspect_all()
+    
+    agent = DocumentationAgent()
+    assessment = agent.analyze_documentation(
+        repo_structure=inventory.get("structure", {}),
+        documentation_files=inventory.get("documentation", {}),
+        code_state=inventory.get("code_state", {}),
+    )
+    
+    analysis_text = assessment.get("analysis", "")
+    click.echo("\n" + analysis_text)
+    
+    output_file = Path(output)
+    output_file.parent.mkdir(parents=True, exist_ok=True)
+    output_file.write_text(analysis_text, encoding="utf-8")
+    
+    logger.log_operation("Documentation Assessment", "complete", {"output": output})
+    click.echo(f"\n✅ Assessment saved to: {output}")
+
+
+@cli.command(name="assess-tests")
+@click.option("--output", "-o", type=click.Path(), default="logs/test_coverage_assessment.md", help="Output file")
+def assess_tests(output: str):
+    """
+    Assess test coverage and identify gaps.
+    
+    Answers: "What's not tested? What's at risk?"
+    
+    EXAMPLE:
+        openagent assess-tests
+    """
+    from .agents.test_coverage_agent import TestCoverageAgent
+    from .analysis.repo_inspector import RepositoryInspector
+    from .utils.logger import get_logger
+    
+    logger = get_logger()
+    logger.log_operation("Test Coverage Assessment", "start")
+    
+    repo_path = Path.cwd()
+    click.echo(f"🧪 Assessing test coverage for: {repo_path}")
+    
+    inspector = RepositoryInspector(str(repo_path))
+    inventory = inspector.inspect_all()
+    
+    agent = TestCoverageAgent()
+    assessment = agent.analyze_test_coverage(
+        repo_structure=inventory.get("structure", {}),
+        code_files=inventory.get("code_state", {}).get("all_files", []),
+        test_files=inventory.get("code_state", {}).get("test_files", []),
+        code_state=inventory.get("code_state", {}),
+    )
+    
+    analysis_text = assessment.get("analysis", "")
+    click.echo("\n" + analysis_text)
+    
+    output_file = Path(output)
+    output_file.parent.mkdir(parents=True, exist_ok=True)
+    output_file.write_text(analysis_text, encoding="utf-8")
+    
+    logger.log_operation("Test Coverage Assessment", "complete", {"output": output})
+    click.echo(f"\n✅ Assessment saved to: {output}")
+
+
 @cli.command()
 def status():
     """
