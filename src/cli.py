@@ -61,6 +61,10 @@ def analyze(path: Optional[str], output: str, context: Optional[str], deep: bool
     """
     from .agents.strategic_analyst_agent import StrategicAnalystAgent
     from .analysis.repo_inspector import RepositoryInspector
+    from .utils.logger import get_logger
+    
+    logger = get_logger()
+    logger.log_operation("Strategic Analysis", "start", {"path": path, "deep": deep})
     
     repo_path = Path(path) if path else Path.cwd()
     
@@ -655,15 +659,11 @@ def budget(budget: Optional[float], alert: Optional[float]):
 
 @cli.command()
 def health():
-    """
-    Run system health check and diagnostics.
+    """Run system health check and diagnostics."""
+    from .utils.logger import get_logger
+    logger = get_logger()
+    logger.log_operation("Health Check", "start")
     
-    Checks:
-    1. Environment configuration
-    2. LLM Provider connectivity
-    3. File system permissions
-    4. Budget status
-    """
     click.echo("\n🏥 OpenAgent Health Check")
     click.echo("=" * 40)
     
