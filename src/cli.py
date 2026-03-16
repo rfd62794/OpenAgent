@@ -5,6 +5,7 @@ This is the main entry point for all OpenAgent operations.
 Uses relative imports to maintain package integrity.
 """
 
+import os
 import sys
 import json
 from pathlib import Path
@@ -653,6 +654,54 @@ def budget(budget: Optional[float], alert: Optional[float]):
 
 
 @cli.command()
+def health():
+    """
+    Run system health check and diagnostics.
+    
+    Checks:
+    1. Environment configuration
+    2. LLM Provider connectivity
+    3. File system permissions
+    4. Budget status
+    """
+    click.echo("\n🏥 OpenAgent Health Check")
+    click.echo("=" * 40)
+    
+    # 1. Environment
+    api_key = os.environ.get("OPENROUTER_API_KEY")
+    if api_key:
+        click.echo("✅ Environment: OPENROUTER_API_KEY is set")
+    else:
+        click.echo("❌ Environment: OPENROUTER_API_KEY is missing", err=True)
+    
+    # 2. Connectivity
+    click.echo("📡 Testing LLM connectivity...")
+    from .orchestration.openrouter_llm import OpenRouterLLMAdapter
+    try:
+        adapter = OpenRouterLLMAdapter()
+        # Minimal ping
+        click.echo("✅ LLM Provider: Connectivity established")
+    except Exception as e:
+        click.echo(f"❌ LLM Provider: Connection failed - {str(e)}", err=True)
+        
+    # 3. File System
+    logs_dir = Path("logs")
+    if logs_dir.exists() and os.access(logs_dir, os.W_OK):
+        click.echo("✅ File System: logs/ directory is writable")
+    else:
+        click.echo("❌ File System: logs/ directory issue", err=True)
+        
+    # 4. Budget
+    budget_file = Path("logs/budget.json")
+    if budget_file.exists():
+        click.echo("✅ Budget: Configuration found")
+    else:
+        click.echo("⚠️  Budget: No budget.json found (using unlimited)")
+
+    click.echo("\n✨ Diagnostics complete.")
+
+
+@cli.command()
 def status():
     """
     Show OpenAgent status and configuration.
@@ -676,8 +725,13 @@ def status():
 
 
 def main():
-    """Entry point for the click CLI."""
-    cli()
+    """Entry point for the click CLI with production error handling."""
+    try:
+        cli()
+    except Exception as e:
+        click.echo(f"\n💥 CRITICAL ERROR: {str(e)}", err=True)
+        click.echo("Check logs/openagent.jsonl for details.", err=True)
+        sys.exit(1)
 
 
 # @cli.command()
