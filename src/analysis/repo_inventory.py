@@ -22,23 +22,30 @@ class RepositoryInventory:
         print("📊 Scanning repository structure...")
         
         all_files = self._get_all_files()
+        print(f"  - Found {len(all_files)} files")
         all_dirs = self._get_all_dirs()
+        print(f"  - Found {len(all_dirs)} directories")
         
         by_directory = self._organize_by_directory(all_files)
+        print("  - Organized by directory")
         file_stats = self._count_files(all_files)
+        print("  - Counted files")
         
         expected_dirs = self._get_expected_directories()
         expected_files = self._get_expected_files()
         
         actual_dir_set = set(d.relative_to(self.repo_path).as_posix() for d in all_dirs)
         actual_file_set = set(f.relative_to(self.repo_path).as_posix() for f in all_files)
+        print("  - Built actual sets")
         
         missing_dirs = [d for d in expected_dirs if d not in actual_dir_set]
         missing_files = [f for f in expected_files if f not in actual_file_set]
         extra_files = list(actual_file_set - set(expected_files))
         
+        print("  - Analyzing critical paths...")
         critical_analysis = self._analyze_critical_paths()
         
+        print("  - Finalizing inventory...")
         self.inventory = {
             "repository": str(self.repo_path),
             "statistics": {
@@ -66,9 +73,9 @@ class RepositoryInventory:
             "issues": {
                 "missing_directories": missing_dirs,
                 "missing_files": missing_files,
-                "empty_directories": self._find_empty_directories(),
-                "duplicate_names": self._find_duplicates(),
-                "broken_imports": self._check_imports(),
+                "empty_directories": (print("  - Finding empty dirs...") or self._find_empty_directories()),
+                "duplicate_names": (print("  - Finding duplicates...") or self._find_duplicates()),
+                "broken_imports": (print("  - Checking imports...") or self._check_imports()),
             },
             "fixes_needed": self._generate_fixes(missing_dirs, missing_files),
         }
@@ -237,7 +244,7 @@ class RepositoryInventory:
                     # Check if paths are correct
                     pass
             except Exception as e:
-                issues.append(f"Cannot read: {f} ({str(e)})")
+                issues.append(f"Cannot read: {str(f)} ({str(e)})")
         
         return issues
     

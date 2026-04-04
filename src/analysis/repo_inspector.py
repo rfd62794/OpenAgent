@@ -3,8 +3,7 @@ import logging
 from pathlib import Path
 from typing import Dict, Any, List, Optional
 from .repo_inventory import RepositoryInventory
-
-logger = logging.getLogger(__name__)
+from ..utils.logger import get_logger
 
 class ValidationError(Exception):
     """Repository validation error"""
@@ -54,12 +53,10 @@ class RepositoryValidator:
         try:
             size = file_path.stat().st_size
             if size > max_size:
-                logger.warning(f"Skipping large file: {file_path} ({size} bytes)")
                 return None
             
             return file_path.read_text(encoding='utf-8')
-        except Exception as e:
-            logger.debug(f"Failed to read file {file_path}: {e}")
+        except Exception:
             return None
 
 class RepositoryInspector:
@@ -70,12 +67,12 @@ class RepositoryInspector:
     def __init__(self, repo_path: str):
         self.repo_path = RepositoryValidator.validate_repo_path(repo_path)
         self.inventory_manager = RepositoryInventory(str(self.repo_path))
-        self.logger = logger
+        self.logger = get_logger()
     
     def inspect_all(self) -> Dict[str, Any]:
         """Safe repository inspection"""
         try:
-            self.logger.info(f"Starting inspection: {self.repo_path}")
+            self.logger.log_operation("Repository Inspection", "start", {"path": str(self.repo_path)})
             
             # Get base inventory data
             base_data = self.inventory_manager.analyze_full()
@@ -83,7 +80,7 @@ class RepositoryInspector:
             # Enhance with deep code state analysis
             code_state = self._analyze_code_state(base_data)
             
-            self.logger.info(f"Inspection completed successfully: {self.repo_path}")
+            self.logger.log_operation("Repository Inspection", "success", {"path": str(self.repo_path)})
             
             return {
                 "repository": str(self.repo_path),
@@ -95,7 +92,7 @@ class RepositoryInspector:
                 "critical_paths": base_data.get("critical_paths", {}),
             }
         except Exception as e:
-            self.logger.error(f"Inspection failed for {self.repo_path}: {e}")
+            self.logger.log_operation("Repository Inspection", "error", {"path": str(self.repo_path), "error": str(e)})
             return {
                 "repository": str(self.repo_path),
                 "status": "error",
@@ -104,6 +101,7 @@ class RepositoryInspector:
     
     def _analyze_code_state(self, base_data: Dict[str, Any]) -> Dict[str, Any]:
         """Deep analysis of specific code components with safety checks."""
+        print("  - Analyzing code state...")
         code_state = {
             "agent_files": [],
             "model_files": [],
@@ -125,6 +123,8 @@ class RepositoryInspector:
         if "src/tools" in by_dir:
             code_state["tool_files"] = by_dir["src/tools"]
             
+        print(f"  - Categorized {len(code_state['agent_files'])} agents, {len(code_state['model_files'])} models")
+
         # Look for legacy components
         for dir_path, files in by_dir.items():
             if "legacy" in dir_path:
@@ -135,6 +135,7 @@ class RepositoryInspector:
         exclusions = ["__pycache__", ".venv", ".git", "node_modules", "dist", "build"]
         
         if src_path.exists():
+            print("  - Calculating module metrics...")
             for py_file in src_path.rglob("*.py"):
                 rel_path = py_file.relative_to(self.repo_path).as_posix()
                 if any(ex in rel_path for ex in exclusions):
@@ -157,6 +158,7 @@ class RepositoryInspector:
                         "functions": len([l for l in lines if l.strip().startswith("def ")]),
                     }
                 except Exception as e:
-                    self.logger.debug(f"Failed to process metrics for {py_file}: {e}")
+                    self.logger.log_operation("Code State Analysis", "debug", {"file": str(py_file), "error": str(e)})
+            print(f"  - Processed metrics for {len(code_state['module_metrics'])} modules")
                     
         return code_state

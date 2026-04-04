@@ -89,13 +89,13 @@ PROJECT CONTEXT:
 {user_context or "General software project"}
 
 DOCUMENTATION FILES FOUND:
-{json.dumps(documentation_files, indent=2)}
+{json.dumps(documentation_files, indent=2, default=str)}
 
 REPO STRUCTURE:
-{json.dumps(repo_structure, indent=2)}
+{json.dumps(repo_structure, indent=2, default=str)}
 
 CODE STATE:
-{json.dumps(code_state, indent=2)}
+{json.dumps(code_state, indent=2, default=str)}
 
 ANALYSIS REQUIRED:
 

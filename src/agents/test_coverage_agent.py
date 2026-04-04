@@ -90,15 +90,15 @@ PROJECT CONTEXT:
 {user_context or "General software project"}
 
 CODE FILES ({len(code_files)} total):
-{json.dumps(code_files[:20], indent=2)}
+{json.dumps(code_files[:20], indent=2, default=str)}
 {f"... and {len(code_files) - 20} more" if len(code_files) > 20 else ""}
 
 TEST FILES ({len(test_files)} total):
-{json.dumps(test_files[:20], indent=2)}
+{json.dumps(test_files[:20], indent=2, default=str)}
 {f"... and {len(test_files) - 20} more" if len(test_files) > 20 else ""}
 
 CODE STATE:
-{json.dumps(code_state, indent=2)}
+{json.dumps(code_state, indent=2, default=str)}
 
 ANALYSIS REQUIRED:
 

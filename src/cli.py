@@ -712,35 +712,45 @@ def assess_docs(output: str):
     EXAMPLE:
         openagent assess-docs
     """
-    from .agents.documentation_agent import DocumentationAgent
-    from .analysis.repo_inspector import RepositoryInspector
-    from .utils.logger import get_logger
-    
-    logger = get_logger()
-    logger.log_operation("Documentation Assessment", "start")
-    
-    repo_path = Path.cwd()
-    click.echo(f"📚 Assessing documentation for: {repo_path}")
-    
-    inspector = RepositoryInspector(str(repo_path))
-    inventory = inspector.inspect_all()
-    
-    agent = DocumentationAgent()
-    assessment = agent.analyze_documentation(
-        repo_structure=inventory.get("structure", {}),
-        documentation_files=inventory.get("documentation", {}),
-        code_state=inventory.get("code_state", {}),
-    )
-    
-    analysis_text = assessment.get("analysis", "")
-    click.echo("\n" + analysis_text)
-    
-    output_file = Path(output)
-    output_file.parent.mkdir(parents=True, exist_ok=True)
-    output_file.write_text(analysis_text, encoding="utf-8")
-    
-    logger.log_operation("Documentation Assessment", "complete", {"output": output})
-    click.echo(f"\n✅ Assessment saved to: {output}")
+    try:
+        from .agents.documentation_agent import DocumentationAgent
+        from .analysis.repo_inspector import RepositoryInspector
+        from .utils.logger import get_logger
+        import traceback
+        
+        logger = get_logger()
+        logger.log_operation("Documentation Assessment", "start")
+        
+        repo_path = Path.cwd()
+        click.echo(f"📚 Assessing documentation for: {repo_path}")
+        
+        inspector = RepositoryInspector(str(repo_path))
+        inventory = inspector.inspect_all()
+        
+        if inventory.get("status") == "error":
+            click.echo(f"❌ Inspection failed: {inventory.get('error')}", err=True)
+            return
+
+        agent = DocumentationAgent()
+        assessment = agent.analyze_documentation(
+            repo_structure=inventory.get("structure", {}),
+            documentation_files=inventory.get("documentation", {}),
+            code_state=inventory.get("code_state", {}),
+        )
+        
+        analysis_text = assessment.get("analysis", "")
+        click.echo("\n" + analysis_text)
+        
+        output_file = Path(output)
+        output_file.parent.mkdir(parents=True, exist_ok=True)
+        output_file.write_text(analysis_text, encoding="utf-8")
+        
+        logger.log_operation("Documentation Assessment", "complete", {"output": output})
+        click.echo(f"\n✅ Assessment saved to: {output}")
+    except Exception as e:
+        click.echo(f"\n💥 ERROR in assess-docs: {str(e)}", err=True)
+        traceback.print_exc()
+        sys.exit(1)
 
 
 @cli.command(name="assess-tests")
