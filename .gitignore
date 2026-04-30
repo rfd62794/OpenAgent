@@ -4,3 +4,5 @@ logs/
 v
 .env
 __pycache__
+/dist
+/build

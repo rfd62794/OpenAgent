@@ -5,9 +5,26 @@ build-backend = "hatchling.build"
 [project]
 name = "openagent"
 version = "0.2.2"
-description = "Autonomous self-architecting framework"
+description = "Repo-aware directive generator that personalizes strategic analysis to your working style"
 readme = "README.md"
 requires-python = ">=3.12"
+license = "MIT"
+authors = [
+    {name = "OpenAgent Contributors", email = "openagent@example.com"}
+]
+keywords = ["code-analysis", "strategic-planning", "repository-analysis", "developer-tools"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Software Development :: Code Generators",
+    "Topic :: Software Development :: Documentation",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+]
 dependencies = [
     "gitpython>=3.1.46",
     "google-adk>=1.27.0",
@@ -20,6 +37,12 @@ dependencies = [
     "click>=8.1.7",
     "rich>=14.3.3",
 ]
+
+[project.urls]
+Homepage = "https://github.com/openagent/openagent"
+Repository = "https://github.com/openagent/openagent"
+Documentation = "https://github.com/openagent/openagent/docs"
+"Bug Tracker" = "https://github.com/openagent/openagent/issues"
 
 [project.scripts]
 openagent = "openagent.cli:cli"
