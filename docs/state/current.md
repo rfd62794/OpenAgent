@@ -1,8 +1,9 @@
 # OpenAgent Current State
 
-**Version**: 0.2 (Active Development)  
-**Status**: MVP Phase - Strategic Advisor  
-**Last Updated**: 2026-03-15
+**Version**: 0.2.2-advisor (Phase 7 Complete)  
+**Status**: Strategic Advisor with Personalization  
+**Last Updated**: 2026-04-29
+**Certified Floor**: 103/0/3
 
 ## What OpenAgent Is
 
@@ -59,12 +60,19 @@ It does NOT execute code or make autonomous changes. It analyzes, understands, a
 - [x] CLI interface
 - [x] Git integration
 - [x] Documentation analysis
+- [x] **Phase 7 — SOUL.md Initiative**
+  - [x] openagent init interview flow
+  - [x] SOUL.md architect profile system
+  - [x] Directive personalization integration
+  - [x] Bootstrap and CLI nudges
+  - [x] Canonical import pattern (103/0/3 certified floor)
 
 ### In Progress 🚧
-- [ ] Strategic planning output formatting
-- [ ] Risk assessment refinement
-- [ ] Documentation for "advisory mode"
-- [ ] User consultation integration
+- [ ] **Phase 8 — PyPI Packaging + Public README**
+  - [ ] PyPI package setup and publication
+  - [ ] Public README for external users
+  - [ ] Hacker News announcement preparation
+  - [ ] Documentation for "advisory mode" with SOUL.md
 
 ### Future (Post-MVP) 🔮
 - Autonomous execution mode
@@ -79,9 +87,29 @@ It does NOT execute code or make autonomous changes. It analyzes, understands, a
 - Requires human review of recommendations
 - Limited to analyzing static state (not runtime)
 
-## Next Phase: Phase B - Rust Integration
+## Phase 7 — SOUL.md Initiative ✅ COMPLETED
 
-Once MVP stabilizes, focus on:
+### What Shipped
+- **openagent init** - Guided interview flow for architect identity
+- **SOUL.md** - Personal architect profile stored at repo root
+- **Directive personalization** - SOUL.md content injected into every directive generation
+- **Bootstrap integration** - SOUL.md suggestion in bootstrap reports
+- **CLI nudges** - Reminders to run init when SOUL.md is missing
+
+### Impact
+- **Cold-start barrier eliminated** - New users get personalized experience immediately
+- **Architect soul capture** - 8-question interview captures working style, values, preferences
+- **Consistent personalization** - Every directive is shaped to the architect's voice
+
+## Next Phase: Phase 8 — PyPI Packaging + Public README
+
+**Activation Event** - Prepare OpenAgent for public discovery:
+- PyPI package publication
+- Public README written for external users
+- Hacker News announcement
+- Documentation for "advisory mode" with SOUL.md
+
+Once public launch stabilizes, focus on:
 - Understanding Rust codebases
 - PyO3 integration patterns
 - Performance profiling advisory
@@ -99,14 +127,19 @@ See `docs/adr/` for detailed decisions:
 
 For developers wanting to understand their repo:
 ```bash
+# First time setup - personalize your experience
+openagent init
+
 # Inspect repository
 openagent inventory
 
-# Generate strategic analysis
+# Generate strategic analysis (personalized with SOUL.md)
 openagent analyze
 
 # See current state
 openagent status
 ```
+
+**openagent init** runs an 8-question interview to capture your working style and preferences. The resulting SOUL.md file personalizes all future directive generation.
 
 Output is advisory. Review recommendations before taking action.
