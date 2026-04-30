@@ -2,8 +2,8 @@
 
 import pytest
 from pathlib import Path
-from openagent.src.agents.auditor_agent import AuditorAgent
-from openagent.src.models.assessment_result import AssessmentResult
+from openagent.agents.auditor_agent import AuditorAgent
+from openagent.models.assessment_result import AssessmentResult
 
 
 def test_auditor_agent_initialization(monkeypatch):

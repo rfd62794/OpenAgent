@@ -23,6 +23,9 @@ class BootstrapReport:
             else:
                 self.found.append(e)
 
+        # Check for SOUL.md separately (not required for bootstrap)
+        self.soul_md_exists = (self.repo_path / "SOUL.md").exists()
+
         if (self.repo_path / "README.md").exists():
             self.found.append("README.md")
         if (self.repo_path / "pyproject.toml").exists():
@@ -71,6 +74,18 @@ Then create the following files in {self.repo_path}:
 
 This report has been written to: {self.repo_path / 'BOOTSTRAP_REPORT.md'}
 """
+        
+        # Add SOUL.md suggestion if missing
+        if not self.soul_md_exists:
+            report += """
+
+── Architect Soul ──────────────────────────────
+  No SOUL.md found.
+  Run `openagent init` to personalize directive output.
+  This helps OpenAgent generate directives shaped to your working style.
+────────────────────────────────────────────────
+"""
+        
         return report
 
     def run(self):

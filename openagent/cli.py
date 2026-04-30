@@ -68,6 +68,11 @@ def analyze(path: Optional[str], output: str, context: Optional[str], deep: bool
     
     repo_path = Path(path) if path else Path.cwd()
     
+    # Check for SOUL.md and show nudge if missing
+    soul_path = repo_path / "SOUL.md"
+    if not soul_path.exists():
+        click.echo("ℹ  No SOUL.md found. Run `openagent init` to personalize directive output.")
+    
     click.echo("🔍 Performing comprehensive analysis...")
     if deep:
         click.echo("  🌊 Deep mode enabled. This may take a minute...\n")
@@ -484,6 +489,29 @@ def analyze(path: Optional[str], output: str, context: Optional[str], deep: bool
 #     else:
 #         click.echo("\n❌ Task failed.")
 # 
+
+@cli.command()
+def init():
+    """
+    Initialize your architect soul profile.
+    
+    Runs a guided interview to capture your working style, values,
+    and preferences. Writes SOUL.md to repository root for use
+    in directive generation.
+    """
+    from .soul_builder import SoulBuilder
+    
+    repo_root = Path.cwd()
+    soul_builder = SoulBuilder(repo_root)
+    
+    try:
+        soul_path = soul_builder.run()
+        click.echo(f"✓ SOUL.md written to {soul_path}")
+        click.echo("Your architect soul is loaded on every run.")
+    except FileExistsError:
+        # User declined to overwrite - exit cleanly
+        pass
+
 
 @cli.command()
 @click.option("--output", "-o", type=click.Path(), default="logs/repo_inventory.json", help="Output file")

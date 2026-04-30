@@ -72,7 +72,8 @@ def run_flow(repo_path: str, intent: str | None, verbose: bool, override_floor: 
     doc_reader = DocReader(repo_path)
     doc_result = {
         'agent_contract': doc_reader.read_agent_contract(),
-        'current_md': doc_reader.read_current_md()
+        'current_md': doc_reader.read_current_md(),
+        'architect_soul': doc_reader.read_soul_md()
     }
 
     if not doc_result.get('agent_contract'):
