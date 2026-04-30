@@ -139,6 +139,6 @@ MIT License - see [LICENSE](LICENSE) file for details.
 ## Support
 
 - **Documentation**: [docs/](docs/) directory
-- **Issues**: [GitHub Issues](https://github.com/openagent/openagent/issues)
-- **Discussions**: [GitHub Discussions](https://github.com/openagent/openagent/discussions)
+- **Issues**: [GitHub Issues](https://github.com/rfd62794/OpenAgent/issues)
+- **Discussions**: [GitHub Discussions](https://github.com/rfd62794/OpenAgent/discussions)
 MIT

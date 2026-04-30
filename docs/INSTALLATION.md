@@ -15,8 +15,8 @@ uv add openagent-directive
 
 ### From Source
 ```bash
-git clone https://github.com/openagent/openagent.git
-cd openagent
+git clone https://github.com/rfd62794/OpenAgent.git
+cd OpenAgent
 uv install
 ```
 
