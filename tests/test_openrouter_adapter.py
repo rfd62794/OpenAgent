@@ -2,7 +2,7 @@
 
 import os
 import pytest
-from openagent.src.orchestration.openrouter_llm import OpenRouterLLMAdapter
+from openagent.orchestration.openrouter_llm import OpenRouterLLMAdapter
 
 
 def test_openrouter_adapter_initialization():

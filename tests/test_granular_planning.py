@@ -1,12 +1,12 @@
 import pytest
 from pathlib import Path
 from dotenv import load_dotenv
-from openagent.src.analysis.project_analyzer import PythonProjectAnalyzer
-from openagent.src.agents.elaborator_agent import TaskElaboratorAgent
-from openagent.src.orchestration.granular_orchestrator import GranularPlanningOrchestrator
-from openagent.src.models.planning.task import Task
-from openagent.src.models.planning.roadmap import Roadmap
-from openagent.src.models.code_analysis import CodebaseMap
+from openagent.analysis.project_analyzer import PythonProjectAnalyzer
+from openagent.agents.elaborator_agent import TaskElaboratorAgent
+from openagent.orchestration.granular_orchestrator import GranularPlanningOrchestrator
+from openagent.models.planning.task import Task
+from openagent.models.planning.roadmap import Roadmap
+from openagent.models.code_analysis import CodebaseMap
 
 # Load environment variables for OpenRouter API Key
 load_dotenv()
@@ -14,22 +14,40 @@ load_dotenv()
 
 def test_python_project_analyzer_initialization():
     """Test analyzer initializes correctly"""
-    repo_path = Path(__file__).parent.parent.parent
-    analyzer = PythonProjectAnalyzer(str(repo_path))
-    assert analyzer.repo_path == repo_path
+    # Use a controlled test directory
+    test_repo = Path(__file__).parent / "test_repo"
+    analyzer = PythonProjectAnalyzer(str(test_repo))
+    assert analyzer.repo_path == test_repo
 
 
-def test_python_project_analyzer_analyze():
-    """Test codebase analysis"""
-    repo_path = Path(__file__).parent.parent.parent
-    analyzer = PythonProjectAnalyzer(str(repo_path))
+def test_python_project_analyzer_analyze(tmp_path):
+    """Test codebase analysis with controlled test data"""
+    # Create a small test Python project
+    test_repo = tmp_path / "test_repo"
+    test_repo.mkdir()
+    
+    # Create a simple Python file
+    (test_repo / "main.py").write_text("""
+class TestClass:
+    def __init__(self):
+        self.value = 42
+
+def test_function():
+    return "hello"
+""", encoding='utf-8')
+    
+    analyzer = PythonProjectAnalyzer(str(test_repo))
     codebase_map = analyzer.analyze(verbose=False)
     
     assert isinstance(codebase_map, CodebaseMap)
-    assert len(codebase_map.files) > 0
+    assert len(codebase_map.files) == 1
     assert codebase_map.total_lines_of_code > 0
-    # Check if core components are detected
-    assert any("openagent/src/agents/base_agent.py" in f for f in codebase_map.files)
+    
+    # Check the file was analyzed correctly
+    file_info = list(codebase_map.files.values())[0]
+    assert file_info.relative_path == "main.py"
+    assert len(file_info.classes) == 1
+    assert len(file_info.functions) == 1
 
 
 def test_task_elaborator_initialization():

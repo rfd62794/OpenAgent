@@ -4,8 +4,8 @@ import pytest
 import os
 from pathlib import Path
 from dotenv import load_dotenv
-from openagent.src.orchestration.full_loop_orchestrator import FullLoopOrchestrator
-from openagent.src.models.evolution_cycle import CycleResult, EvolutionSummary
+from openagent.orchestration.full_loop_orchestrator import FullLoopOrchestrator
+from openagent.models.evolution_cycle import CycleResult, EvolutionSummary
 
 # Load environment variables
 load_dotenv()

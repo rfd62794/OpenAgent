@@ -3,9 +3,9 @@
 import os
 import pytest
 from datetime import datetime
-from openagent.src.agents.coder_agent import CoderAgent
-from openagent.src.models.assessment_result import AssessmentResult, SpecDriftFinding
-from openagent.src.models.directive import Directive
+from openagent.agents.coder_agent import CoderAgent
+from openagent.models.assessment_result import AssessmentResult, SpecDriftFinding
+from openagent.models.directive import Directive
 
 
 def test_coder_agent_initialization(monkeypatch):

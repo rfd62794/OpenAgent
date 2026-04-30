@@ -2,8 +2,8 @@ import pytest
 import os
 from pathlib import Path
 from unittest.mock import MagicMock, patch
-from openagent.src.orchestration.orchestrator import MainOrchestrator, get_orchestrator
-from openagent.src.orchestration.agent_factory import AgentFactory
+from openagent.orchestration.orchestrator import MainOrchestrator, get_orchestrator
+from openagent.orchestration.agent_factory import AgentFactory
 
 
 @pytest.fixture(autouse=True)
@@ -16,7 +16,7 @@ def mock_env():
 @pytest.fixture
 def mock_agents():
     """Mock agents for testing components without LLM calls."""
-    with patch("openagent.src.orchestration.orchestrator.get_agents") as mock_get:
+    with patch("openagent.orchestration.orchestrator.get_agents") as mock_get:
         mock_auditor = MagicMock()
         mock_coder = MagicMock()
         mock_self_auditor = MagicMock()
@@ -42,7 +42,7 @@ def test_orchestrator_initialization(mock_agents):
 def test_get_orchestrator_singleton():
     """Test that get_orchestrator returns singleton."""
     # Reset singleton for clean test
-    import openagent.src.orchestration.orchestrator as orch_mod
+    import openagent.orchestration.orchestrator as orch_mod
     orch_mod._orchestrator = None
     
     orch1 = get_orchestrator(verbose=False)
