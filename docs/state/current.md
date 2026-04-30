@@ -1,9 +1,9 @@
 # OpenAgent Current State
 
-**Version**: 0.2.2-advisor (Phase 7 Complete)  
-**Status**: Strategic Advisor with Personalization  
+**Version**: 0.2.2-advisor (Phase 8 In Progress)  
+**Status**: Strategic Advisor with PyPI Packaging  
 **Last Updated**: 2026-04-29
-**Certified Floor**: 103/0/3
+**Certified Floor**: 111/0/3
 
 ## What OpenAgent Is
 
@@ -66,13 +66,19 @@ It does NOT execute code or make autonomous changes. It analyzes, understands, a
   - [x] Directive personalization integration
   - [x] Bootstrap and CLI nudges
   - [x] Canonical import pattern (103/0/3 certified floor)
+- [x] **Phase 8 — PyPI Packaging + Public README** (Antigravity scope complete)
+  - [x] pyproject.toml finalization with PyPI classifiers and metadata
+  - [x] Build verification (wheel + sdist artifacts)
+  - [x] TestPyPI upload preparation and twine verification
+  - [x] README scaffold with structure and sections
+  - [x] Packaging tests (4 new tests, 111/0/3 certified floor)
 
 ### In Progress 🚧
-- [ ] **Phase 8 — PyPI Packaging + Public README**
-  - [ ] PyPI package setup and publication
-  - [ ] Public README for external users
-  - [ ] Hacker News announcement preparation
-  - [ ] Documentation for "advisory mode" with SOUL.md
+- [ ] **Phase 8 — PyPI Packaging + Public README** (Cascade scope)
+  - [ ] README voice and origin story (Cascade's authentic voice)
+  - [ ] Hacker News announcement (Cascade's words)
+  - [ ] TestPyPI upload execution (requires Cascade's token)
+  - [ ] Public PyPI publication
 
 ### Future (Post-MVP) 🔮
 - Autonomous execution mode

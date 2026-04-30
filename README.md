@@ -1,6 +1,6 @@
 # OpenAgent
 
-**Repo-aware directive generator that personalizes strategic analysis to your working style**
+I built this to replace the need for a more expensive AI ChatBot as my Directive Writer for my IDE Coding Agent. It nearly works using OpenRouter.
 
 OpenAgent reads your codebase and generates strategic recommendations shaped to your architectural preferences and development style.
 
