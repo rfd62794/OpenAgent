@@ -155,9 +155,9 @@ Key considerations:
             "docs": [],
         }
         
-        # Analyze src contents
-        # Structure is <root>/openagent/src/agents|models
-        src_dir = framework_path / "openagent" / "src"
+        # Analyze openagent contents
+        # Structure is <root>/openagent/agents|models
+        src_dir = framework_path / "openagent"
         if src_dir.exists():
             # Agents
             agents_dir = src_dir / "agents"
@@ -176,7 +176,7 @@ Key considerations:
                 ]
         
         # Count tests
-        tests_dir = framework_path / "openagent" / "tests"
+        tests_dir = framework_path / "tests"
         if tests_dir.exists():
             structure["tests"] = len(list(tests_dir.glob("test_*.py")))
         
