@@ -240,7 +240,7 @@ class RepositoryInventory:
             try:
                 content = f.read_text(encoding="utf-8")
                 # Basic check for common import patterns
-                if "from src." in content:
+                if "from .." in content:
                     # Check if paths are correct
                     pass
             except Exception as e:

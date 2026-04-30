@@ -6,10 +6,10 @@ Creates human-readable, actionable directives.
 import json
 from pathlib import Path
 from typing import Optional, List, Any
-from src.agents.base_agent import BaseAgent
-from src.models.planning.task import Task
-from src.models.code_analysis import CodebaseMap
-from src.analysis.directive_tracker import DirectiveTracker
+from ..agents.base_agent import BaseAgent
+from ..models.planning.task import Task
+from ..models.code_analysis import CodebaseMap
+from ..analysis.directive_tracker import DirectiveTracker
 
 
 class DirectiveGeneratorAgent(BaseAgent):

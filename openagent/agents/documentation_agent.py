@@ -3,7 +3,7 @@ Documentation Agent: Assesses documentation completeness and currency.
 Helps track SDD (Spec-Driven Development) alignment.
 """
 
-from src.agents.base_agent import BaseAgent
+from ..agents.base_agent import BaseAgent
 from typing import Dict, Any, List
 import json
 from datetime import datetime

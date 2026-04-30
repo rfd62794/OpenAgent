@@ -2,7 +2,7 @@ import pytest
 import os
 import json
 from pathlib import Path
-from openagent.memory import MemoryStore
+from openagent.legacy.memory import MemoryStore
 
 def test_memory_store_creates_repo_profile(tmp_path):
     store = MemoryStore(tmp_path)

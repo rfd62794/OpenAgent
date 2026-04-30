@@ -1,12 +1,12 @@
 import pytest
 from unittest.mock import patch, MagicMock
-from openagent.writer import DirectiveWriter
+from openagent.legacy.writer import DirectiveWriter
 
 def test_writer_intent_fallback_uses_what_is_next():
     writer = DirectiveWriter()
     writer.router.get_model = MagicMock(return_value="model")
     
-    with patch('openagent.writer.requests.post') as mock_post:
+    with patch('openagent.legacy.writer.requests.post') as mock_post:
         mock_resp = MagicMock()
         mock_resp.json.return_value = {'choices': [{'message': {'content': 'Directive output'}}]}
         mock_post.return_value = mock_resp
@@ -23,7 +23,7 @@ def test_writer_intent_fallback_raises_when_both_missing():
     with pytest.raises(ValueError, match="No intent provided"):
         writer.write({"what_is_next": ""}, None, {})
 
-@patch('openagent.writer.requests.post')
+@patch('openagent.legacy.writer.requests.post')
 def test_writer_write_calls_model_router(mock_post):
     mock_resp = MagicMock()
     mock_resp.json.return_value = {'choices': [{'message': {'content': 'Directive output'}}]}

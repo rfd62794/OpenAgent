@@ -6,9 +6,9 @@ Re-audits after changes to confirm improvements and detect issues.
 
 from typing import Dict, Any, Optional
 
-from src.agents.auditor_agent import AuditorAgent
-from src.models.assessment_result import AssessmentResult
-from src.orchestration.openrouter_llm import OpenRouterLLMAdapter
+from ..agents.auditor_agent import AuditorAgent
+from ..models.assessment_result import AssessmentResult
+from ..orchestration.openrouter_llm import OpenRouterLLMAdapter
 
 
 class VerificationAgent(AuditorAgent):

@@ -1,5 +1,5 @@
 import pytest
-from openagent.scanner import RepoScanner
+from openagent.legacy.scanner import RepoScanner
 
 def test_scanner_returns_file_tree(tmp_path):
     (tmp_path / "test.txt").write_text("hello")

@@ -1,4 +1,4 @@
-from openagent.scope_guard import ScopeGuard
+from openagent.legacy.scope_guard import ScopeGuard
 
 def test_scope_guard_blocks_failing_tests():
     guard = ScopeGuard()

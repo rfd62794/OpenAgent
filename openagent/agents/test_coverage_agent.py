@@ -3,7 +3,7 @@ Test Coverage Agent: Assesses test infrastructure and coverage gaps.
 Identifies what's at risk of breaking.
 """
 
-from src.agents.base_agent import BaseAgent
+from ..agents.base_agent import BaseAgent
 from typing import Dict, Any, List
 import json
 from datetime import datetime

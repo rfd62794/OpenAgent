@@ -2,8 +2,8 @@ import json
 import os
 import requests
 from typing import Dict, Any
-from openagent.models import AssessmentResult
-from openagent.model_router import ModelRouter
+from openagent.legacy.models import AssessmentResult
+from openagent.legacy.model_router import ModelRouter
 from rich.console import Console
 
 console = Console()

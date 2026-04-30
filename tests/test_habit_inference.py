@@ -4,8 +4,8 @@ import json
 import os
 from unittest.mock import MagicMock
 
-from openagent.habit_store import HabitStore
-from openagent.habit_engine import HabitEngine, compute_weight
+from openagent.legacy.habit_store import HabitStore
+from openagent.legacy.habit_engine import HabitEngine, compute_weight
 
 # --- compute_weight tests ---
 

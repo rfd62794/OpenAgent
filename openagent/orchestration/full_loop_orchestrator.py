@@ -9,16 +9,16 @@ from pathlib import Path
 from datetime import datetime, timezone
 from typing import Optional, List, Dict, Any
 
-from src.orchestration.openrouter_llm import _cost_tracker
-from src.orchestration.agent_factory import get_agents
-from src.orchestration.granular_orchestrator import GranularPlanningOrchestrator
-from src.analysis.project_analyzer import PythonProjectAnalyzer
-from src.agents.executor_agent import ExecutorAgent
-from src.agents.verification_agent import VerificationAgent
-from src.models.evolution_cycle import CycleResult, EvolutionSummary
-from src.models.planning.roadmap import Roadmap
-from src.models.code_analysis import Step, ElaboratedTask
-from src.utils.logger import get_logger
+from ..orchestration.openrouter_llm import _cost_tracker
+from ..orchestration.agent_factory import get_agents
+from ..orchestration.granular_orchestrator import GranularPlanningOrchestrator
+from ..analysis.project_analyzer import PythonProjectAnalyzer
+from ..agents.executor_agent import ExecutorAgent
+from ..agents.verification_agent import VerificationAgent
+from ..models.evolution_cycle import CycleResult, EvolutionSummary
+from ..models.planning.roadmap import Roadmap
+from ..models.code_analysis import Step, ElaboratedTask
+from ..utils.logger import get_logger
 
 logger = logging.getLogger(__name__)
 
@@ -272,7 +272,7 @@ class FullLoopOrchestrator:
 
     def read_directive_feedback(self) -> str:
         try:
-            from src.analysis.directive_tracker import DirectiveTracker
+            from ..analysis.directive_tracker import DirectiveTracker
             tracker = DirectiveTracker()
             return tracker.generate_feedback_report()
         except ImportError:

@@ -1,4 +1,4 @@
-from openagent.model_router import ModelRouter
+from openagent.legacy.model_router import ModelRouter
 
 def test_model_router_returns_stage1_model():
     router = ModelRouter()

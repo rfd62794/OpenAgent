@@ -8,10 +8,10 @@ import time
 from pathlib import Path
 from typing import Dict, Any, List, Optional
 
-from src.orchestration.agent_factory import AgentFactory
-from src.agents.executor_agent import ExecutorAgent
-from src.agents.verification_agent import VerificationAgent
-from src.models.assessment_result import AssessmentResult
+from ..orchestration.agent_factory import AgentFactory
+from ..agents.executor_agent import ExecutorAgent
+from ..agents.verification_agent import VerificationAgent
+from ..models.assessment_result import AssessmentResult
 
 
 class EvolutionOrchestrator:
@@ -28,7 +28,7 @@ class EvolutionOrchestrator:
     
     def __init__(self):
         """Initialize the evolution orchestrator."""
-        from src.orchestration.agent_factory import get_agents
+        from ..orchestration.agent_factory import get_agents
         self.agents = get_agents()
         self.self_auditor = self.agents["self_auditor"]
         self.coder = self.agents["coder"]

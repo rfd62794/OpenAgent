@@ -12,11 +12,11 @@ from pathlib import Path
 from typing import Optional, List, Dict, Any
 from datetime import datetime
 
-from src.analysis.project_analyzer import PythonProjectAnalyzer
-from src.agents.elaborator_agent import TaskElaboratorAgent
-from src.models.code_analysis import ExecutableRoadmap, CodebaseMap
-from src.models.planning.roadmap import Roadmap
-from src.models.planning.task import Task
+from ..analysis.project_analyzer import PythonProjectAnalyzer
+from ..agents.elaborator_agent import TaskElaboratorAgent
+from ..models.code_analysis import ExecutableRoadmap, CodebaseMap
+from ..models.planning.roadmap import Roadmap
+from ..models.planning.task import Task
 
 
 class GranularPlanningOrchestrator:

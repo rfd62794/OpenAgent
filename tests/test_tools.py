@@ -2,15 +2,22 @@
 
 import pytest
 from pathlib import Path
-from openagent.src.tools.repo_scanner_tool import scan_repository, scan_specific_directory
-from openagent.src.tools.doc_reader_tool import read_document, parse_spec_md
-from openagent.src.tools.state_writer_tool import update_current_state
+from openagent.tools.repo_scanner_tool import scan_repository, scan_specific_directory
+from openagent.tools.doc_reader_tool import read_document, parse_spec_md
+from openagent.tools.state_writer_tool import update_current_state
 
 
 def test_scan_repository():
     """Test repository scanning."""
-    # Path to OpenAgent root
-    repo_path = Path(__file__).parent.parent.parent
+    # Use a controlled test directory instead of full repo
+    repo_path = Path(__file__).parent / "test_repo_data"
+    repo_path.mkdir(exist_ok=True)
+    
+    # Create some test files
+    (repo_path / "test.py").write_text("print('hello')")
+    (repo_path / "README.md").write_text("# Test")
+    (repo_path / "subdir").mkdir(exist_ok=True)
+    (repo_path / "subdir" / "nested.py").write_text("x = 1")
     
     result = scan_repository(str(repo_path))
     
@@ -18,31 +25,34 @@ def test_scan_repository():
     assert "total_files" in result
     assert "total_dirs" in result
     assert "file_counts" in result
+    assert result["total_files"] >= 3  # At least our test files
     assert "key_files" in result
 
 
 def test_scan_specific_directory():
     """Test scanning a specific directory."""
-    repo_path = Path(__file__).parent.parent.parent
+    # Use the same test directory we created above
+    repo_path = Path(__file__).parent / "test_repo_data"
     
-    result = scan_specific_directory(str(repo_path), "openagent/src")
+    result = scan_specific_directory(str(repo_path), "subdir")
     
     assert result["success"]
     assert "files" in result
-    assert result["file_count"] >= 0
+    assert result["file_count"] >= 1  # At least nested.py
 
 
 def test_read_document():
     """Test reading a document."""
-    repo_path = Path(__file__).parent.parent.parent
+    # Use our test directory with the README we created
+    repo_path = Path(__file__).parent / "test_repo_data"
     
     # Try to read README.md
     result = read_document(str(repo_path), "README.md")
     
-    if result["exists"]:
-        assert result["success"]
-        assert "content" in result
-        assert len(result["content"]) > 0
+    assert result["success"]
+    assert result["exists"]
+    assert "content" in result
+    assert "# Test" in result["content"]
 
 
 def test_update_current_state(tmp_path):

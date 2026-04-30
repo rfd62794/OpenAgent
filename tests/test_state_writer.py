@@ -1,6 +1,6 @@
 import pytest
 from pathlib import Path
-from openagent.state_writer import StateWriter
+from openagent.legacy.state_writer import StateWriter
 
 def test_state_writer_build_content_has_required_fields():
     writer = StateWriter()

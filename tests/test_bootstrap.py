@@ -1,4 +1,4 @@
-from openagent.bootstrap import BootstrapReport
+from openagent.legacy.bootstrap import BootstrapReport
 
 def test_bootstrap_report_on_missing_contract():
     report = BootstrapReport("/dummy")
@@ -39,7 +39,7 @@ def test_bootstrap_report_overwrites_existing(tmp_path):
 def test_bootstrap_report_paths_are_absolute(tmp_path):
     report = BootstrapReport(str(tmp_path))
     out = report.run()
-    from openagent.bootstrap import AGENT_CONTRACT_TEMPLATE, CURRENT_STATE_SCHEMA
+    from openagent.legacy.bootstrap import AGENT_CONTRACT_TEMPLATE, CURRENT_STATE_SCHEMA
     import os
     assert os.path.isabs(str(AGENT_CONTRACT_TEMPLATE))
     assert os.path.isabs(str(CURRENT_STATE_SCHEMA))

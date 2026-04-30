@@ -1,7 +1,7 @@
 import os
 import requests
-from openagent.models import AssessmentResult
-from openagent.model_router import ModelRouter
+from openagent.legacy.models import AssessmentResult
+from openagent.legacy.model_router import ModelRouter
 
 class DirectiveWriter:
     def __init__(self):

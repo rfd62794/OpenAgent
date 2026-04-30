@@ -6,7 +6,7 @@ Orchestrates the autonomous evolution system.
 
 import sys
 from pathlib import Path
-from src.orchestration.full_loop_orchestrator import FullLoopOrchestrator
+from ..orchestration.full_loop_orchestrator import FullLoopOrchestrator
 
 
 def main():

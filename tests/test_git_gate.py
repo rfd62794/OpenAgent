@@ -1,6 +1,6 @@
 import pytest
 from pathlib import Path
-from openagent.git_gate import GitGate
+from openagent.legacy.git_gate import GitGate
 from unittest.mock import patch, MagicMock
 
 def test_git_gate_requires_confirmation_to_commit(tmp_path):

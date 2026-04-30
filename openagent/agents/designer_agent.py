@@ -9,10 +9,10 @@ import json
 from typing import Optional, Dict, Any, List
 from datetime import datetime
 
-from src.agents.base_agent import BaseAgent
-from src.models.assessment_result import AssessmentResult
-from src.models.planning import Roadmap, Goal, Phase, Milestone, Task
-from src.orchestration.openrouter_llm import OpenRouterLLMAdapter
+from ..agents.base_agent import BaseAgent
+from ..models.assessment_result import AssessmentResult
+from ..models.planning import Roadmap, Goal, Phase, Milestone, Task
+from ..orchestration.openrouter_llm import OpenRouterLLMAdapter
 
 
 class DesignerAgent(BaseAgent):
@@ -78,7 +78,7 @@ KEY CONSTRAINTS:
     def load_file_inventory(self, repo_path: str):
         """Load current file structure from the repository"""
         try:
-            from src.analysis.repo_inventory import RepositoryInventory
+            from ..analysis.repo_inventory import RepositoryInventory
             analyzer = RepositoryInventory(repo_path)
             self.file_inventory = analyzer.analyze_full()
             return True

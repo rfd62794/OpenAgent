@@ -1,5 +1,5 @@
 import os
-from openagent.doc_reader import DocReader
+from openagent.legacy.doc_reader import DocReader
 
 def test_doc_reader_finds_agent_contract(tmp_path):
     (tmp_path / "AGENT_CONTRACT.md").write_text("contract")

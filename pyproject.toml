@@ -22,7 +22,7 @@ dependencies = [
 ]
 
 [project.scripts]
-openagent = "src.cli:cli"
+openagent = "openagent.cli:cli"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src"]
+packages = ["openagent"]

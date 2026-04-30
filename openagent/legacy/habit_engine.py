@@ -2,8 +2,8 @@ from datetime import date
 from typing import Optional
 import json
 
-from openagent.model_router import ModelRouter
-from openagent.habit_store import HabitStore
+from openagent.legacy.model_router import ModelRouter
+from openagent.legacy.habit_store import HabitStore
 
 def compute_weight(run_date: str, today: Optional[date] = None) -> float:
     """
