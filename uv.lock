@@ -1421,7 +1421,7 @@ wheels = [
 ]
 
 [[package]]
-name = "openagent"
+name = "openagent-directive"
 version = "0.2.2"
 source = { editable = "." }
 dependencies = [

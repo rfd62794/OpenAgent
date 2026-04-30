@@ -8,7 +8,7 @@ OpenAgent reads your codebase and generates strategic recommendations shaped to 
 
 ```bash
 # Install
-pip install openagent
+pip install openagent-directive
 
 # First time setup - personalize your experience
 openagent init
@@ -70,10 +70,10 @@ OpenAgent provides clear, actionable directives. You decide what to implement.
 
 ```bash
 # Install with pip
-pip install openagent
+pip install openagent-directive
 
 # Or with uv  
-uv add openagent
+uv add openagent-directive
 ```
 
 ## Usage Examples

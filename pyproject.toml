@@ -3,7 +3,7 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [project]
-name = "openagent"
+name = "openagent-directive"
 version = "0.2.2"
 description = "Repo-aware directive generator that personalizes strategic analysis to your working style"
 readme = "README.md"
