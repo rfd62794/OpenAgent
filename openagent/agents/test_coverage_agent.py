@@ -164,3 +164,28 @@ Be honest about risk."""
             "analysis": response.get("text", ""),
             "timestamp": datetime.utcnow().isoformat(),
         }
+
+    def execute(self, **kwargs) -> Any:
+        """
+        Execute the agent's primary task: analyze test coverage.
+        
+        Expected kwargs:
+            repo_structure: Dict[str, Any]
+            code_files: List[str]
+            test_files: List[str]
+            code_state: Dict[str, Any]
+            user_context: str (optional)
+        """
+        repo_structure = kwargs.get("repo_structure", {})
+        code_files = kwargs.get("code_files", [])
+        test_files = kwargs.get("test_files", [])
+        code_state = kwargs.get("code_state", {})
+        user_context = kwargs.get("user_context", "")
+        
+        return self.analyze_test_coverage(
+            repo_structure=repo_structure,
+            code_files=code_files,
+            test_files=test_files,
+            code_state=code_state,
+            user_context=user_context,
+        )

@@ -152,3 +152,25 @@ Be brutally honest about gaps."""
             "analysis": response.get("text", ""),
             "timestamp": datetime.utcnow().isoformat(),
         }
+        
+    def execute(self, **kwargs) -> Any:
+        """
+        Execute the agent's primary task: analyze documentation.
+        
+        Expected kwargs:
+            repo_structure: Dict[str, Any]
+            documentation_files: Dict[str, List[str]]
+            code_state: Dict[str, Any]
+            user_context: str (optional)
+        """
+        repo_structure = kwargs.get("repo_structure", {})
+        documentation_files = kwargs.get("documentation_files", {})
+        code_state = kwargs.get("code_state", {})
+        user_context = kwargs.get("user_context", "")
+        
+        return self.analyze_documentation(
+            repo_structure=repo_structure,
+            documentation_files=documentation_files,
+            code_state=code_state,
+            user_context=user_context,
+        )

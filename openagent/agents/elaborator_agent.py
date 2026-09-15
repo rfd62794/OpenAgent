@@ -7,7 +7,7 @@ Takes a Task and CodebaseMap, outputs ElaboratedTask with file:line references.
 import re
 import json
 from datetime import datetime
-from typing import Optional, Dict, Any
+from typing import Optional, Dict, Any, List
 
 from ..agents.base_agent import BaseAgent
 from ..models.planning.task import Task

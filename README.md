@@ -4,6 +4,8 @@ I built this to replace the need for a more expensive AI ChatBot as my Directive
 
 OpenAgent reads your codebase and generates strategic recommendations shaped to your architectural preferences and development style.
 
+> **Project Page:** [rfditservices.com/projects/openagent/](https://rfditservices.com/projects/openagent/)
+
 ## Quick Start
 
 ```bash
